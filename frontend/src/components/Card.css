@@ -1,57 +1,177 @@
-.card {
-  width: 80px;
-  height: 112px;
-  background: #ffffff;
-  border: 2px solid #333;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.2s;
+.playing-card {
   position: relative;
-  font-family: Arial, sans-serif;
+  width: 76px;
+  height: 108px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-family: var(--font-ui);
 }
 
-.card:hover:not(.disabled) {
-  transform: translateY(-4px);
+.playing-card-inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  border: 2px solid var(--wood-dark);
+  background:
+    linear-gradient(160deg, #fffdf8 0%, var(--card-cream) 45%, #efe6d4 100%);
+  box-shadow:
+    0 2px 4px rgba(44, 36, 22, 0.15),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.card.selected {
-  border-color: #4CAF50;
-  border-width: 3px;
+.playing-card-inner::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(61, 40, 23, 0.12);
+  border-radius: 7px;
+  pointer-events: none;
+}
+
+.playing-card:hover:not(.disabled) .playing-card-inner {
   transform: translateY(-6px);
+  box-shadow: 0 10px 18px rgba(44, 36, 22, 0.22);
 }
 
-.card.disabled {
-  opacity: 0.5;
+.playing-card.selected .playing-card-inner {
+  border-color: var(--gold-accent);
+  border-width: 3px;
+  transform: translateY(-10px);
+  box-shadow: 0 12px 22px rgba(201, 162, 39, 0.35);
+}
+
+.playing-card.disabled {
   cursor: not-allowed;
 }
 
-.card.red-suit {
-  color: #d32f2f;
+.playing-card.disabled:hover .playing-card-inner {
+  transform: none;
+  box-shadow:
+    0 2px 4px rgba(44, 36, 22, 0.15),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65);
 }
 
-.card.black-suit {
-  color: #212121;
+.playing-card:focus-visible .playing-card-inner {
+  outline: 2px solid var(--gold-accent);
+  outline-offset: 2px;
 }
 
-.card-content {
+.playing-card-corner {
+  position: absolute;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 8px;
+  line-height: 1;
+  gap: 1px;
+  z-index: 1;
 }
 
-.card-rank {
-  font-size: 1.5rem;
-  font-weight: bold;
+.playing-card-corner-tl {
+  top: 7px;
+  left: 7px;
+}
+
+.playing-card-corner-br {
+  bottom: 7px;
+  right: 7px;
+  transform: rotate(180deg);
+}
+
+.playing-card-rank {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.playing-card-glyph {
+  font-size: 1rem;
   line-height: 1;
 }
 
-.card-suit {
-  font-size: 0.85rem;
-  font-weight: 500;
-  text-align: center;
+.playing-card-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.playing-card-corner .suit-icon {
+  margin-top: 2px;
+}
+
+.playing-card-center .suit-icon {
+  opacity: 1;
+}
+
+.playing-card.suit-eichel {
+  color: var(--card-black);
+}
+
+.playing-card.suit-gras {
+  color: var(--card-grass);
+}
+
+.playing-card.suit-herz {
+  color: var(--card-red);
+}
+
+.playing-card.suit-schellen {
+  color: var(--card-bell);
+}
+
+.playing-card-face-rank {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.playing-card.face-card .playing-card-center {
+  gap: 0;
+}
+
+/* Trick area — smaller cards, scaled suit icons */
+.trick-display .playing-card {
+  width: 58px;
+  height: 82px;
+}
+
+.trick-display .playing-card-rank {
+  font-size: 0.75rem;
+}
+
+.trick-display svg.suit-icon-small {
+  width: 11px;
+  height: 14px;
+}
+
+.trick-display svg.suit-icon-large {
+  width: 30px;
+  height: 38px;
+}
+
+.trick-display .playing-card-face-rank {
+  font-size: 1rem;
+}
+
+.trick-display .playing-card-corner-tl {
+  top: 5px;
+  left: 5px;
+}
+
+.trick-display .playing-card-corner-br {
+  bottom: 5px;
+  right: 5px;
 }

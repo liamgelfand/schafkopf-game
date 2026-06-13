@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { createRoom, listRooms, joinRoom, joinRoomByCode, setReady, startGame, getRoom, leaveRoom as leaveRoomAPI } from '../game/api'
 import './Lobby.css'
@@ -36,6 +36,7 @@ function Lobby() {
   const [error, setError] = useState('')
   const [showJoinByCode, setShowJoinByCode] = useState(false)
   const [roomCodeInput, setRoomCodeInput] = useState('')
+  const [codeCopied, setCodeCopied] = useState(false)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -119,6 +120,7 @@ function Lobby() {
       // If room was deleted or doesn't exist, clear local state
       if (!room) {
         setCurrentRoom(null)
+        navigate('/lobby', { replace: true })
         await loadRooms()
         return
       }
@@ -133,6 +135,7 @@ function Lobby() {
       // If room was deleted, clear local state
       if (err.message?.includes('404') || err.message?.includes('not found')) {
         setCurrentRoom(null)
+        navigate('/lobby', { replace: true })
         await loadRooms()
       } else {
         console.error('Failed to refresh room:', err)
@@ -153,8 +156,7 @@ function Lobby() {
       const newRoom = await createRoom('Game Room', isPrivate)
       setCurrentRoom(newRoom)
       await loadRooms()
-      // Update URL to include room ID
-      window.history.replaceState({}, '', `?room=${newRoom.id}`)
+      navigate(`/lobby?room=${newRoom.id}`, { replace: true })
     } catch (err: any) {
       setError(err.message || t('errors.failedToCreateRoom'))
     } finally {
@@ -176,8 +178,7 @@ function Lobby() {
       await loadRooms()
       setShowJoinByCode(false)
       setRoomCodeInput('')
-      // Update URL to include room ID
-      window.history.replaceState({}, '', `?room=${room.id}`)
+      navigate(`/lobby?room=${room.id}`, { replace: true })
       setTimeout(() => refreshRoom(), 500)
     } catch (err: any) {
       setError(err.message || t('errors.failedToJoinRoom'))
@@ -193,13 +194,13 @@ function Lobby() {
       const room = await joinRoom(roomId)
       setCurrentRoom(room)
       await loadRooms()
-      // Refresh room state after joining
+      navigate(`/lobby?room=${roomId}`, { replace: true })
       setTimeout(() => refreshRoom(), 500)
     } catch (err: any) {
       if (err.message?.includes('already')) {
-        // If already in room, just fetch the room state
         const room = await getRoom(roomId)
         setCurrentRoom(room)
+        navigate(`/lobby?room=${roomId}`, { replace: true })
       } else {
         setError(err.message || t('errors.failedToJoinRoom'))
       }
@@ -247,11 +248,12 @@ function Lobby() {
       await leaveRoomAPI(currentRoom.id)
       setCurrentRoom(null)
       await loadRooms()
+      navigate('/lobby', { replace: true })
     } catch (err: any) {
-      // If room was deleted or doesn't exist, just clear local state
       if (err.message?.includes('404') || err.message?.includes('not found')) {
         setCurrentRoom(null)
         await loadRooms()
+        navigate('/lobby', { replace: true })
       } else {
         setError(err.message || t('errors.failedToLeaveRoom'))
       }
@@ -259,6 +261,19 @@ function Lobby() {
       setLoading(false)
     }
   }
+
+  const copyRoomCode = () => {
+    if (!currentRoom?.room_code) return
+    navigator.clipboard.writeText(currentRoom.room_code)
+    setCodeCopied(true)
+    setTimeout(() => setCodeCopied(false), 2500)
+  }
+
+  const LobbyNav = () => (
+    <nav className="page-nav">
+      <Link to="/dashboard" className="page-nav-link">{t('common.home')}</Link>
+    </nav>
+  )
 
   if (currentRoom) {
     const isCreator = currentUser && currentRoom.creator_id === currentUser.id
@@ -271,6 +286,7 @@ function Lobby() {
     return (
       <div className="lobby-page">
         <div className="lobby-container">
+          <LobbyNav />
           <h1>{t('lobby.gameRoom')}</h1>
           {error && <div className="error-message">{error}</div>}
           
@@ -311,14 +327,14 @@ function Lobby() {
                 <span className="room-code-text">{currentRoom.room_code}</span>
                 <button 
                   className="copy-code-button"
-                  onClick={() => {
-                    navigator.clipboard.writeText(currentRoom.room_code || '')
-                    alert(t('lobby.roomCodeCopied'))
-                  }}
+                  onClick={copyRoomCode}
                 >
                   {t('lobby.copyCode')}
                 </button>
               </div>
+              {codeCopied && (
+                <p className="copy-toast" role="status">{t('lobby.roomCodeCopied')}</p>
+              )}
               <p className="room-code-hint">{t('lobby.shareCodeHint')}</p>
             </div>
           )}
@@ -330,7 +346,7 @@ function Lobby() {
                 className={`ready-button ${currentPlayer.ready ? 'ready' : ''}`}
                 disabled={loading}
               >
-                {currentPlayer.ready ? t('common.notReady') : t('common.ready')}
+                {currentPlayer.ready ? t('common.cancel') : t('common.ready')}
               </button>
             )}
             
@@ -356,8 +372,9 @@ function Lobby() {
   return (
     <div className="lobby-page">
       <div className="lobby-container">
+        <LobbyNav />
         <h1>{t('lobby.title')}</h1>
-        <p>{t('lobby.joinOrCreate')}</p>
+        <p className="lobby-subtitle">{t('lobby.joinOrCreate')}</p>
         
         <div className="room-creation-buttons">
           <button 

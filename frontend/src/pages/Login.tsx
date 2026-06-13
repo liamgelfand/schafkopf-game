@@ -81,54 +81,57 @@ function Login() {
         </div>
 
         <form onSubmit={handleSubmit} className="auth-form">
-          <div className="form-group">
-            <label htmlFor="username">{t('login.username')}</label>
-            <input
-              id="username"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-              autoComplete="username"
-            />
-          </div>
-
-          {!isLogin && (
+          <div className="auth-form-body">
             <div className="form-group">
-              <label htmlFor="email">{t('login.email')}</label>
+              <label htmlFor="username">{t('login.username')}</label>
               <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                id="username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
                 required
-                autoComplete="email"
+                autoComplete="username"
               />
             </div>
-          )}
 
-          <div className="form-group">
-            <label htmlFor="password">{t('login.password')}</label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete={isLogin ? 'current-password' : 'new-password'}
-            />
+            {!isLogin && (
+              <div className="form-group">
+                <label htmlFor="email">{t('login.email')}</label>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                />
+              </div>
+            )}
+
+            <div className="form-group">
+              <label htmlFor="password">{t('login.password')}</label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete={isLogin ? 'current-password' : 'new-password'}
+              />
+            </div>
           </div>
 
           {error && <div className="error-message">{error}</div>}
 
-          <button type="submit" className="submit-button" disabled={loading}>
-            {loading ? t('common.loading') : isLogin ? t('login.login') : t('login.register')}
-          </button>
+          <div className="auth-form-footer">
+            <button type="submit" className="submit-button" disabled={loading}>
+              {loading ? t('common.loading') : isLogin ? t('login.login') : t('login.register')}
+            </button>
+            <Link to="/" className="back-link">
+              {t('common.backToHome')}
+            </Link>
+          </div>
         </form>
-
-        <Link to="/" className="back-link">
-          {t('common.backToHome')}
-        </Link>
       </div>
     </div>
   )

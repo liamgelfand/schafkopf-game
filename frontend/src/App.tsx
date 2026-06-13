@@ -7,6 +7,7 @@ import Stats from './pages/Stats'
 import Login from './pages/Login'
 import Profile from './pages/Profile'
 import Lobby from './pages/Lobby'
+import CardGallery from './pages/CardGallery'
 import Header from './components/Header'
 import './App.css'
 
@@ -24,6 +25,7 @@ function App() {
           <Route path="/tutorial" element={<Tutorial />} />
           <Route path="/stats" element={<Stats />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/cards" element={<CardGallery />} />
         </Routes>
       </div>
     </Router>

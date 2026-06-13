@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import './Profile.css'
 
 interface UserProfile {
@@ -10,6 +11,7 @@ interface UserProfile {
 }
 
 function Profile() {
+  const { t } = useTranslation()
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
@@ -58,7 +60,7 @@ function Profile() {
     return (
       <div className="profile-page">
         <div className="profile-container">
-          <p>Loading profile...</p>
+          <p>{t('profile.loading')}</p>
         </div>
       </div>
     )
@@ -68,8 +70,8 @@ function Profile() {
     return (
       <div className="profile-page">
         <div className="profile-container">
-          <p>Please log in to view your profile.</p>
-          <Link to="/login" className="profile-button">Login</Link>
+          <p>{t('profile.loginRequired')}</p>
+          <Link to="/login" className="profile-button">{t('common.login')}</Link>
         </div>
       </div>
     )
@@ -78,7 +80,11 @@ function Profile() {
   return (
     <div className="profile-page">
       <div className="profile-container">
-        <h1>Profile</h1>
+        <nav className="page-nav">
+          <Link to="/dashboard" className="page-nav-link">{t('common.home')}</Link>
+        </nav>
+
+        <h1>{t('profile.title')}</h1>
 
         <div className="profile-header">
           <div className="avatar-large">
@@ -98,32 +104,32 @@ function Profile() {
 
         <div className="profile-sections">
           <section className="profile-section">
-            <h3>Account Settings</h3>
+            <h3>{t('profile.accountSettings')}</h3>
             <div className="settings-list">
               <div className="setting-item">
-                <label>Username</label>
+                <label>{t('login.username')}</label>
                 <input type="text" value={profile.username} disabled />
               </div>
               <div className="setting-item">
-                <label>Email</label>
+                <label>{t('login.email')}</label>
                 <input type="email" value={profile.email} disabled />
               </div>
             </div>
           </section>
 
           <section className="profile-section">
-            <h3>Preferences</h3>
+            <h3>{t('profile.preferences')}</h3>
             <div className="settings-list">
               <div className="setting-item">
-                <label>Card Sort Preference</label>
-                <select defaultValue="suit">
-                  <option value="suit">By Suit</option>
-                  <option value="rank">By Rank</option>
-                  <option value="trump">Trumps First</option>
+                <label>{t('profile.cardSortPreference')}</label>
+                <select defaultValue="trump">
+                  <option value="suit">{t('settings.bySuit')}</option>
+                  <option value="rank">{t('settings.byRank')}</option>
+                  <option value="trump">{t('settings.trumpsFirst')}</option>
                 </select>
               </div>
               <div className="setting-item">
-                <label>Auto-sort Cards</label>
+                <label>{t('profile.autoSortCards')}</label>
                 <input type="checkbox" defaultChecked />
               </div>
             </div>
@@ -132,20 +138,15 @@ function Profile() {
 
         <div className="profile-actions">
           <Link to="/stats" className="profile-button">
-            View Statistics
+            {t('profile.viewStatistics')}
           </Link>
           <button onClick={handleLogout} className="profile-button logout">
-            Logout
+            {t('common.logout')}
           </button>
         </div>
-
-        <Link to="/" className="back-link">
-          Back to Home
-        </Link>
       </div>
     </div>
   )
 }
 
 export default Profile
-

@@ -34,13 +34,15 @@ function Header() {
   return (
     <header className="app-header">
       <div className="header-container">
-        <Link to="/" className="header-logo">
+        <Link to="/dashboard" className="header-logo">
           <h2>Schafkopf</h2>
         </Link>
         
         <div className="header-user">
           <LanguageSelector />
-          <span className="header-username">{t('common.logout')}: <strong>{username}</strong></span>
+          <span className="header-username">
+            <strong>{username}</strong>
+          </span>
           <button onClick={handleLogout} className="header-logout">
             {t('common.logout')}
           </button>

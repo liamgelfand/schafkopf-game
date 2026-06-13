@@ -37,7 +37,7 @@ class TestBidding:
         game.current_bidder_index = 0
         
         # Rufer without called ace should fail
-        result = game.make_bid(0, "Rufer", None, None)
+        result, _ = game.make_bid(0, "Rufer", None, None)
         assert result == False
     
     def test_rufer_called_ace_not_in_hand(self):
@@ -58,7 +58,7 @@ class TestBidding:
         
         if ace_in_hand:
             # Try to call an ace that's in hand - should fail
-            result = game.make_bid(0, "Rufer", None, ace_in_hand)
+            result, _ = game.make_bid(0, "Rufer", None, ace_in_hand)
             assert result == False
         
         # Try to call an ace that's NOT in hand - should succeed
@@ -72,7 +72,7 @@ class TestBidding:
                 break
         
         if ace_not_in_hand:
-            result = game.make_bid(0, "Rufer", None, ace_not_in_hand)
+            result, _ = game.make_bid(0, "Rufer", None, ace_not_in_hand)
             assert result == True
     
     def test_bidding_goes_around_once(self):
@@ -93,10 +93,11 @@ class TestBidding:
         game.pass_bid(2)
         assert game.bids_made == 3
         game.pass_bid(3)
-        assert game.bids_made == 4
-        # After 4 passes with no bid, bidding should be complete and need reshuffle
-        assert game.bidding_complete == True
+        # After 4 passes with no bid, cards are redealt and bidding restarts
+        assert game.bidding_complete == False
+        assert game.bidding_phase == True
         assert game.highest_bid is None
+        assert game.bids_made == 0
     
     def test_all_pass_triggers_reshuffle(self):
         """Test that all 4 players passing triggers reshuffle logic"""
@@ -139,13 +140,13 @@ class TestBidding:
         game.current_bidder_index = 0
         
         # Player 0 bids Solo Eichel
-        result = game.make_bid(0, "Solo", Suit.EICHEL)
+        result, _ = game.make_bid(0, "Solo", Suit.EICHEL)
         assert result == True
         assert game.highest_bid["bidder_index"] == 0
         
         # Player 1 tries to bid Solo Gras (same rank) - should fail
         game.current_bidder_index = 1
-        result = game.make_bid(1, "Solo", Suit.GRAS)
+        result, _ = game.make_bid(1, "Solo", Suit.GRAS)
         assert result == False  # Cannot override same rank contract
     
     def test_higher_contract_overrides_lower(self):
@@ -166,12 +167,12 @@ class TestBidding:
                 break
         
         if ace_not_in_hand:
-            result = game.make_bid(0, "Rufer", None, ace_not_in_hand)
+            result, _ = game.make_bid(0, "Rufer", None, ace_not_in_hand)
             assert result == True
             
             # Player 1 can bid Wenz (higher)
             game.current_bidder_index = 1
-            result = game.make_bid(1, "Wenz")
+            result, _ = game.make_bid(1, "Wenz")
             assert result == True
             assert game.highest_bid["contract_type"] == "Wenz"
             assert game.highest_bid["bidder_index"] == 1
@@ -187,12 +188,12 @@ class TestBidding:
         game.current_bidder_index = 0
         
         # Player 0 bids regular Wenz
-        result = game.make_bid(0, "Wenz")
+        result, _ = game.make_bid(0, "Wenz")
         assert result == True
         
         # Player 1 can bid Suited Wenz (higher)
         game.current_bidder_index = 1
-        result = game.make_bid(1, "Wenz", Suit.EICHEL)
+        result, _ = game.make_bid(1, "Wenz", Suit.EICHEL)
         assert result == True
         assert game.highest_bid["contract_type"] == "Wenz"
         assert game.highest_bid["trump_suit"] == Suit.EICHEL.value

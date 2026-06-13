@@ -93,7 +93,7 @@ def player_bids_rufer(game, player_index, contract, suit):
     """Player makes a Rufer bid"""
     game.current_bidder_index = player_index
     suit_enum = Suit(suit)
-    game.bid_result = game.make_bid(player_index, contract, None, suit_enum)
+    game.bid_result, _ = game.make_bid(player_index, contract, None, suit_enum)
     return game
 
 @when(parsers.parse('player {player_index:d} tries to bid "{contract}" with called ace "{suit}"'))
@@ -101,7 +101,7 @@ def player_tries_bid_rufer(game, player_index, contract, suit):
     """Player tries to make a bid"""
     game.current_bidder_index = player_index
     suit_enum = Suit(suit)
-    game.bid_result = game.make_bid(player_index, contract, None, suit_enum)
+    game.bid_result, _ = game.make_bid(player_index, contract, None, suit_enum)
     return game
 
 @when(parsers.parse('player {player_index:d} bids "{contract}"'))
@@ -109,9 +109,9 @@ def player_bids(game, player_index, contract):
     """Player makes a bid"""
     game.current_bidder_index = player_index
     if contract == "Wenz":
-        game.bid_result = game.make_bid(player_index, "Wenz")
+        game.bid_result, _ = game.make_bid(player_index, "Wenz")
     elif contract == "Solo":
-        game.bid_result = game.make_bid(player_index, "Solo", Suit.EICHEL)
+        game.bid_result, _ = game.make_bid(player_index, "Solo", Suit.EICHEL)
     return game
 
 @when(parsers.parse('player {player_index:d} tries to bid "{contract}"'))
@@ -119,11 +119,11 @@ def player_tries_bid(game, player_index, contract):
     """Player tries to make a bid"""
     game.current_bidder_index = player_index
     if contract == "Rufer":
-        game.bid_result = game.make_bid(player_index, "Rufer", None, Suit.EICHEL)
+        game.bid_result, _ = game.make_bid(player_index, "Rufer", None, Suit.EICHEL)
     elif contract == "Wenz":
-        game.bid_result = game.make_bid(player_index, "Wenz")
+        game.bid_result, _ = game.make_bid(player_index, "Wenz")
     elif contract == "Solo":
-        game.bid_result = game.make_bid(player_index, "Solo", Suit.GRAS)
+        game.bid_result, _ = game.make_bid(player_index, "Solo", Suit.GRAS)
     return game
 
 @when(parsers.parse('player {player_index:d} passes'))

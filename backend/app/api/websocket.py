@@ -32,6 +32,9 @@ class ConnectionManager:
             self.game_players[game_id] = []
         if user_id not in self.game_players[game_id]:
             self.game_players[game_id].append(user_id)
+
+        if game_id in self.games:
+            resolve_player_index(self.games[game_id], user_id)
     
     def disconnect(self, user_id: str):
         """Handle user disconnection and cleanup"""
@@ -70,6 +73,50 @@ class ConnectionManager:
 
 manager = ConnectionManager()
 
+
+def resolve_player_index(game: Game, user_id: str) -> Optional[int]:
+    """Resolve a connected user's seat index for an active game."""
+    player_index = manager.user_to_player_index.get(user_id)
+    if player_index is not None:
+        return player_index
+    for idx, player in enumerate(game.players):
+        if player.name == user_id:
+            manager.user_to_player_index[user_id] = idx
+            return idx
+    return None
+
+
+async def notify_game_unavailable(game_id: str, reason: str):
+    """Tell every connected client in this game that the session is over."""
+    message = {
+        "type": "game_cancelled",
+        "message": reason,
+        "player": "system",
+    }
+    for uid, gid in list(manager.user_to_game.items()):
+        if gid == game_id and uid in manager.active_connections:
+            try:
+                await manager.active_connections[uid].send_json(message)
+            except Exception:
+                pass
+
+    try:
+        from app.api.rooms import rooms
+        if game_id in rooms:
+            rooms[game_id].status = "waiting"
+            rooms[game_id].game = None
+    except Exception:
+        pass
+
+    for key in (manager.games, manager.game_rooms):
+        if game_id in key:
+            del key[game_id]
+    if game_id in manager.game_players:
+        for uid in list(manager.game_players[game_id]):
+            manager.user_to_player_index.pop(uid, None)
+            manager.user_to_game.pop(uid, None)
+        del manager.game_players[game_id]
+
 async def websocket_endpoint(websocket: WebSocket, game_id: str, user_id: str):
     """WebSocket endpoint for game communication"""
     print(f"WebSocket connection: user_id={user_id}, game_id={game_id}")
@@ -93,6 +140,8 @@ async def websocket_endpoint(websocket: WebSocket, game_id: str, user_id: str):
                 await handle_select_contract(game_id, user_id, message)
             elif message["type"] == "get_state":
                 await handle_get_state(game_id, user_id)
+            elif message["type"] == "leave_game":
+                await handle_leave_game(game_id, user_id)
             else:
                 await manager.send_personal_message({
                     "type": "error",
@@ -101,49 +150,116 @@ async def websocket_endpoint(websocket: WebSocket, game_id: str, user_id: str):
     
     except WebSocketDisconnect:
         print(f"WebSocket disconnected for user: {user_id}")
+        disconnected_game_id = manager.user_to_game.get(user_id)
         manager.disconnect(user_id)
-        # Notify other players if in a game
-        game_id = manager.user_to_game.get(user_id)
-        if game_id:
-            await manager.broadcast_to_game({
-                "type": "player_disconnected",
-                "user_id": user_id
-            }, game_id)
+        if disconnected_game_id:
+            await handle_player_left(disconnected_game_id, user_id)
     except Exception as e:
         print(f"WebSocket error for user {user_id}: {e}")
         import traceback
         traceback.print_exc()
         manager.disconnect(user_id)
 
+async def handle_leave_game(game_id: str, user_id: str):
+    """Player voluntarily left — cancel the game for everyone."""
+    await cancel_game(game_id, user_id)
+
+
+async def handle_player_left(game_id: str, user_id: str):
+    """Handle unexpected disconnect the same as an explicit leave."""
+    if game_id in manager.games:
+        await cancel_game(game_id, user_id)
+
+
+async def cancel_game(game_id: str, leaving_user_id: str):
+    """End the game and notify all connected players."""
+    if game_id not in manager.games:
+        return
+
+    username = leaving_user_id
+    for player in manager.games[game_id].players:
+        if player.name == leaving_user_id:
+            username = player.name
+            break
+
+    message = {
+        "type": "game_cancelled",
+        "message": f'Player "{username}" left the game.',
+        "player": username,
+    }
+
+    if game_id in manager.game_players:
+        for uid in list(manager.game_players[game_id]):
+            if uid in manager.active_connections:
+                try:
+                    await manager.active_connections[uid].send_json(message)
+                except Exception:
+                    pass
+
+    if game_id in manager.games:
+        del manager.games[game_id]
+    if game_id in manager.game_rooms:
+        del manager.game_rooms[game_id]
+    if game_id in manager.game_players:
+        for uid in list(manager.game_players[game_id]):
+            if uid in manager.user_to_player_index:
+                del manager.user_to_player_index[uid]
+            if uid in manager.user_to_game:
+                del manager.user_to_game[uid]
+        del manager.game_players[game_id]
+
+
 async def handle_play_card(game_id: str, user_id: str, message: dict):
     """Handle a card play from a player"""
     if game_id not in manager.games:
-        await manager.send_personal_message({
-            "type": "error",
-            "message": "Game not found"
-        }, user_id)
+        await notify_game_unavailable(
+            game_id,
+            "Game session ended. Please return to the lobby.",
+        )
         return
     
     game = manager.games[game_id]
-    
-    # Get player index from mapping
-    player_index = manager.user_to_player_index.get(user_id, 0)
+    player_index = resolve_player_index(game, user_id)
+    if player_index is None:
+        await manager.send_personal_message({
+            "type": "error",
+            "message": "Could not determine your player position",
+            "recoverable": True,
+        }, user_id)
+        return
+
+    if game.bidding_phase or not game.bidding_complete or not game.contract_type:
+        await manager.send_personal_message({
+            "type": "error",
+            "message": "Bidding is not complete",
+            "recoverable": True,
+        }, user_id)
+        return
     
     if player_index >= len(game.players):
         await manager.send_personal_message({
             "type": "error",
-            "message": "Invalid player index"
+            "message": "Invalid player index",
+            "recoverable": True,
         }, user_id)
         return
     
     # Convert card dict to Card object
     card_data = message.get("card", {})
-    suit = Suit(card_data.get("suit"))
-    rank = Rank(card_data.get("rank"))
+    try:
+        suit = Suit(card_data.get("suit"))
+        rank = Rank(card_data.get("rank"))
+    except (ValueError, TypeError):
+        await manager.send_personal_message({
+            "type": "error",
+            "message": "Invalid card data",
+            "recoverable": True,
+        }, user_id)
+        return
     card = Card(suit, rank)
     
-    # Play the card
-    if game.play_card(player_index, card):
+    play_ok, play_error = game.play_card(player_index, card)
+    if play_ok:
         # Check if trick is complete
         if len(game.current_trick) == 4:
             winner = game.complete_trick()
@@ -160,22 +276,36 @@ async def handle_play_card(game_id: str, user_id: str, message: dict):
         # Broadcast updated game state
         await broadcast_game_state(game_id)
     else:
+        print(
+            f"Invalid card play: user={user_id} player_index={player_index} "
+            f"card={card} current_player={game.current_player_index} "
+            f"trick={[str(c) for c in game.current_trick]} error={play_error}"
+        )
         await manager.send_personal_message({
             "type": "error",
-            "message": "Invalid card play"
+            "message": play_error or "Invalid card play",
+            "recoverable": True,
         }, user_id)
+        await broadcast_game_state(game_id)
 
 async def handle_pass(game_id: str, user_id: str, message: dict):
     """Handle a pass action during bidding or gameplay"""
     if game_id not in manager.games:
-        await manager.send_personal_message({
-            "type": "error",
-            "message": "Game not found"
-        }, user_id)
+        await notify_game_unavailable(
+            game_id,
+            "Game session ended. Please return to the lobby.",
+        )
         return
     
     game = manager.games[game_id]
-    player_index = manager.user_to_player_index.get(user_id, 0)
+    player_index = resolve_player_index(game, user_id)
+    if player_index is None:
+        await manager.send_personal_message({
+            "type": "error",
+            "message": "Could not determine your player position",
+            "recoverable": True,
+        }, user_id)
+        return
     
     # Handle bidding phase pass
     if game.bidding_phase and not game.bidding_complete:
@@ -185,7 +315,8 @@ async def handle_pass(game_id: str, user_id: str, message: dict):
                 "player_id": user_id,
                 "player_index": player_index,
                 "passes_in_a_row": game.passes_in_a_row,
-                "bidding_complete": game.bidding_complete
+                "bidding_complete": game.bidding_complete,
+                "reshuffled": game.bidding_phase and not game.bidding_complete and game.bids_made == 0,
             }, game_id)
             
             if game.bidding_complete:
@@ -212,60 +343,61 @@ async def handle_pass(game_id: str, user_id: str, message: dict):
 async def handle_select_contract(game_id: str, user_id: str, message: dict):
     """Handle contract selection during bidding phase"""
     if game_id not in manager.games:
-        await manager.send_personal_message({
-            "type": "error",
-            "message": "Game not found"
-        }, user_id)
+        await notify_game_unavailable(
+            game_id,
+            "Game session ended. Please return to the lobby.",
+        )
         return
     
     game = manager.games[game_id]
     
-    # Must be in bidding phase
     if not game.bidding_phase or game.bidding_complete:
         await manager.send_personal_message({
             "type": "error",
-            "message": "Not in bidding phase"
+            "message": "Not in bidding phase",
+            "recoverable": True,
         }, user_id)
         return
     
-    # Get player index - try multiple ways
-    player_index = manager.user_to_player_index.get(user_id)
+    player_index = resolve_player_index(game, user_id)
     if player_index is None:
-        # Try to find by matching username in game players
-        for idx, player in enumerate(game.players):
-            if player.name == user_id:
-                player_index = idx
-                manager.user_to_player_index[user_id] = idx
-                break
-        if player_index is None:
-            await manager.send_personal_message({
-                "type": "error",
-                "message": "Could not determine your player position"
-            }, user_id)
-            return
+        await manager.send_personal_message({
+            "type": "error",
+            "message": "Could not determine your player position",
+            "recoverable": True,
+        }, user_id)
+        return
     
     contract_type = message.get("contract")
     trump_suit = message.get("trump_suit")
     called_ace = message.get("called_ace")
     
-    # Convert to enums - handle string values
     trump_suit_enum = None
     if trump_suit:
         try:
             trump_suit_enum = Suit(trump_suit)
         except (ValueError, KeyError):
-            print(f"Invalid trump suit: {trump_suit}")
+            await manager.send_personal_message({
+                "type": "error",
+                "message": f"Invalid trump suit: {trump_suit}",
+                "recoverable": True,
+            }, user_id)
+            return
     
     called_ace_enum = None
     if called_ace:
         try:
             called_ace_enum = Suit(called_ace)
         except (ValueError, KeyError):
-            print(f"Invalid called ace: {called_ace}")
+            await manager.send_personal_message({
+                "type": "error",
+                "message": f"Invalid called ace suit: {called_ace}",
+                "recoverable": True,
+            }, user_id)
+            return
     
-    # Make the bid
     try:
-        bid_result = game.make_bid(player_index, contract_type, trump_suit_enum, called_ace_enum)
+        bid_result, error_msg = game.make_bid(player_index, contract_type, trump_suit_enum, called_ace_enum)
         if bid_result:
             await manager.broadcast_to_game({
                 "type": "bid_made",
@@ -275,38 +407,32 @@ async def handle_select_contract(game_id: str, user_id: str, message: dict):
                 "trump_suit": trump_suit,
                 "called_ace": called_ace
             }, game_id)
-            
             await broadcast_game_state(game_id)
         else:
-            # Provide more specific error message
-            if player_index != game.current_bidder_index:
-                error_msg = f"Not your turn. Current bidder: {game.current_bidder_index}, you are: {player_index}"
-            elif game.highest_bid:
-                error_msg = "Your bid is too low. You must bid higher than the current highest bid."
-            else:
-                error_msg = "Invalid bid (bidding phase may have ended or invalid state)"
-            
             await manager.send_personal_message({
                 "type": "error",
-                "message": error_msg
+                "message": error_msg or "Invalid bid",
+                "recoverable": True,
             }, user_id)
+            await send_game_state_to_user(game_id, user_id, player_index=player_index)
     except Exception as e:
         print(f"Error making bid: {e}")
         import traceback
         traceback.print_exc()
         await manager.send_personal_message({
             "type": "error",
-            "message": f"Error processing bid: {str(e)}"
+            "message": f"Error processing bid: {str(e)}",
+            "recoverable": True,
         }, user_id)
 
 async def handle_get_state(game_id: str, user_id: str):
     """Send current game state to requesting player"""
     print(f"handle_get_state called for user_id={user_id}, game_id={game_id}")
     if game_id not in manager.games:
-        await manager.send_personal_message({
-            "type": "error",
-            "message": "Game not found"
-        }, user_id)
+        await notify_game_unavailable(
+            game_id,
+            "Game session ended. Please return to the lobby.",
+        )
         return
     
     await send_game_state_to_user(game_id, user_id)
@@ -397,11 +523,13 @@ async def send_game_state_to_user(game_id: str, user_id: str, player_index: int 
         "your_hand": player_hand,
         "other_hands": other_hands,
         "contract": game.contract_type,
+        "trump_suit": game.trump_suit.value if game.trump_suit else None,
         "trick_number": game.trick_number,
         "round_complete": game.is_round_complete(),
         "players": player_names,
         "your_player_index": player_index,  # CRITICAL: Include this!
         "bidding_phase": game.bidding_phase and not game.bidding_complete,
+        "bidding_complete": game.bidding_complete,
         "current_bidder": game.current_bidder_index if game.bidding_phase else None,
         "highest_bid": game.highest_bid,
         "passes_in_a_row": game.passes_in_a_row
@@ -413,78 +541,71 @@ async def send_game_state_to_user(game_id: str, user_id: str, player_index: int 
     }, user_id)
 
 async def handle_round_complete(game_id: str):
-    """Handle round completion - calculate scores and save to database"""
+    """Handle round completion - calculate scores, persist, and notify all players."""
     if game_id not in manager.games:
         return
-    
+
     game = manager.games[game_id]
-    
+
     if not game.contract:
         print(f"Warning: Round complete but no contract set for game {game_id}")
         return
-    
-    try:
-        # Calculate scores
-        round_score = game.calculate_scores()
-        from app.game_logic.scoring import calculate_game_points
-        game_points = calculate_game_points(round_score, game.contract_type)
-        
-        # Get room to access user IDs
-        room = manager.game_rooms.get(game_id)
-        if not room:
-            print(f"Warning: No room found for game {game_id}")
-            return
-        
-        # Save game records and update stats for all players
+
+    from app.game_logic.scoring import calculate_game_points
+
+    round_score = game.calculate_scores()
+    game_points = calculate_game_points(round_score, game.contract_type)
+    declarer_won = round_score["won"]
+    game.game_over = True
+
+    player_scores = [
+        {"name": p.name, "points": p.points, "tricks": len(p.tricks_won)}
+        for p in game.players
+    ]
+
+    payload = {
+        "type": "round_complete",
+        "scores": round_score,
+        "game_points": game_points,
+        "player_scores": player_scores,
+        "contract": game.contract_type,
+        "declarer": game.declarer_index,
+        "partner": game.partner_index,
+        "message": f"Round complete! {'Declarer team won!' if declarer_won else 'Opponents won!'}",
+    }
+
+    room = manager.game_rooms.get(game_id)
+    if room:
         from app.database.database import SessionLocal
         from app.database.models import User, GameRecord, PlayerStats
         from datetime import datetime
-        
+
         db = SessionLocal()
         try:
-            # Get usernames from game players (these match the websocket user_ids)
             usernames = [p.name for p in game.players]
-            
-            # Map usernames to database user IDs
-            user_id_map = {}  # username -> integer user_id
-            for player_info in room.players:
-                user_id_map[player_info["username"]] = player_info["user_id"]
-            
-            # Determine which players won (declarer team)
-            declarer_won = round_score["won"]
+            user_id_map = {
+                player_info["username"]: player_info["user_id"]
+                for player_info in room.players
+            }
+
             if game.contract_type == "Rufer" and game.partner_index is not None:
-                # Partnership game
                 winning_team = [game.declarer_index, game.partner_index]
             else:
-                # Solo game
                 winning_team = [game.declarer_index]
-            
-            # Save GameRecord and update PlayerStats for each player
+
             for player_index, username in enumerate(usernames):
-                # Get integer user_id from map
                 user_id = user_id_map.get(username)
                 if not user_id:
                     print(f"Warning: Could not find user_id for username {username}")
                     continue
-                # Get user from database
                 user = db.query(User).filter(User.id == user_id).first()
                 if not user:
                     print(f"Warning: User {user_id} not found in database")
                     continue
-                
-                # Determine if this player won
+
                 player_won = player_index in winning_team and declarer_won
-                
-                # Create GameRecord
-                # Calculate points for this player
-                # game_points is from declarer's perspective, so negate for opponents
-                if player_index in winning_team:
-                    # Player is on winning team - use game_points as-is
-                    player_game_points = game_points
-                else:
-                    # Player is on losing team - negate the points
-                    player_game_points = -game_points
-                
+                player_game_points = game_points if player_index in winning_team else -game_points
+
                 game_record = GameRecord(
                     game_id=game_id,
                     user_id=user_id,
@@ -497,20 +618,18 @@ async def handle_round_complete(game_id: str):
                     declarer_points=round_score["declarer_points"],
                     team_points=round_score["team_points"],
                     game_points=player_game_points,
-                    created_at=datetime.utcnow()
+                    created_at=datetime.utcnow(),
                 )
                 db.add(game_record)
-                
-                # Update or create PlayerStats
+
                 stats = db.query(PlayerStats).filter(PlayerStats.user_id == user_id).first()
                 if not stats:
                     stats = PlayerStats(user_id=user_id)
                     db.add(stats)
-                
+
                 stats.games_played += 1
                 if player_won:
                     stats.games_won += 1
-                # Add absolute value of points to total (only positive points count)
                 stats.total_points += abs(game_points) if player_won else 0
                 if round_score["schneider"] and player_won:
                     stats.schneider_count += 1
@@ -518,17 +637,8 @@ async def handle_round_complete(game_id: str):
                     stats.schwarz_count += 1
                 stats.last_played = datetime.utcnow()
                 stats.updated_at = datetime.utcnow()
-            
+
             db.commit()
-            
-            # Broadcast round complete message
-            await manager.broadcast_to_game({
-                "type": "round_complete",
-                "scores": round_score,
-                "game_points": game_points,
-                "message": f"Round complete! {'Declarer team won!' if declarer_won else 'Opponents won!'}"
-            }, game_id)
-            
         except Exception as e:
             db.rollback()
             print(f"Error saving game results: {e}")
@@ -536,8 +646,7 @@ async def handle_round_complete(game_id: str):
             traceback.print_exc()
         finally:
             db.close()
-            
-    except Exception as e:
-        print(f"Error handling round completion: {e}")
-        import traceback
-        traceback.print_exc()
+    else:
+        print(f"Warning: No room found for game {game_id}; skipping DB save but broadcasting scores")
+
+    await manager.broadcast_to_game(payload, game_id)

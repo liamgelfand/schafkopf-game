@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import CardHand from './CardHand'
 import Card from './Card'
@@ -14,6 +14,7 @@ interface GameState {
   your_hand: CardType[]
   other_hands: (number | null)[]
   contract?: string
+  trump_suit?: string
   trick_number: number
   round_complete: boolean
   players: string[]
@@ -27,11 +28,13 @@ interface GameState {
     bidder_index: number
   } | null
   passes_in_a_row?: number
+  bidding_complete?: boolean
 }
 
 function GameBoard() {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
   const roomId = searchParams.get('room') || ''
   const [gameState, setGameState] = useState<GameState | null>(null)
   const [selectedCard, setSelectedCard] = useState<CardType | null>(null)
@@ -40,8 +43,25 @@ function GameBoard() {
   const [selectedCalledAce, setSelectedCalledAce] = useState<string>('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [bidError, setBidError] = useState('')
+  const [playError, setPlayError] = useState('')
+  const [reshuffleNotice, setReshuffleNotice] = useState(false)
+  const [roundResult, setRoundResult] = useState<{
+    scores: {
+      team_points: number
+      opponents_points: number
+      won: boolean
+      schneider?: boolean
+      schwarz?: boolean
+    }
+    game_points: number
+    player_scores?: { name: string; points: number; tricks: number }[]
+    message?: string
+  } | null>(null)
   const wsRef = useRef<GameWebSocket | null>(null)
   const userIdRef = useRef<string>('')
+  const gameStateRef = useRef<GameState | null>(null)
+  const isLeavingRef = useRef(false)
 
   useEffect(() => {
     const token = localStorage.getItem('token')
@@ -74,7 +94,20 @@ function GameBoard() {
     return () => {
       ws.disconnect()
     }
-  }, [roomId])
+  }, [roomId, t])
+
+  useEffect(() => {
+    gameStateRef.current = gameState
+  }, [gameState])
+
+  const getYourPlayerIndex = (state: GameState | null): number => {
+    if (!state) return 0
+    if (state.your_player_index !== undefined && state.your_player_index !== null) {
+      return state.your_player_index
+    }
+    const noneIndex = state.other_hands?.findIndex((h: number | null) => h === null)
+    return noneIndex !== undefined && noneIndex !== -1 ? noneIndex : 0
+  }
 
   const handleWebSocketMessage = (message: any) => {
     setLoading(false)
@@ -102,6 +135,7 @@ function GameBoard() {
           your_hand: state.your_hand || [],
           other_hands: state.other_hands || [],
           contract: state.contract,
+          trump_suit: state.trump_suit,
           trick_number: state.trick_number || 0,
           round_complete: state.round_complete || false,
           players: state.players || [],
@@ -112,11 +146,24 @@ function GameBoard() {
           current_bidder: state.current_bidder,
           highest_bid: state.highest_bid || null,
           passes_in_a_row: state.passes_in_a_row || 0,
+          bidding_complete: state.bidding_complete || false,
         }))
+        setPlayError('')
         break
 
-      case 'bid_made':
       case 'bid_passed':
+        if (message.reshuffled) {
+          setSelectedContract('')
+          setSelectedTrump('')
+          setSelectedCalledAce('')
+          setReshuffleNotice(true)
+          setTimeout(() => setReshuffleNotice(false), 3000)
+        }
+        if (wsRef.current) {
+          wsRef.current.getState()
+        }
+        break
+      case 'bid_made':
       case 'bidding_complete':
         if (wsRef.current) {
           wsRef.current.getState()
@@ -129,18 +176,59 @@ function GameBoard() {
         }
         break
 
+      case 'round_complete':
+        setRoundResult({
+          scores: message.scores,
+          game_points: message.game_points,
+          player_scores: message.player_scores,
+          message: message.message,
+        })
+        if (wsRef.current) {
+          wsRef.current.getState()
+        }
+        break
+
       case 'error':
-        setError(message.message || t('login.errorOccurred'))
+        if (message.recoverable) {
+          const msg = message.message || t('login.errorOccurred')
+          const state = gameStateRef.current
+          if (state && !state.bidding_phase && state.bidding_complete) {
+            setPlayError(msg)
+            setBidError('')
+          } else {
+            setBidError(msg)
+            setPlayError('')
+          }
+          wsRef.current?.getState()
+        } else {
+          setError(message.message || t('login.errorOccurred'))
+        }
+        break
+
+      case 'game_cancelled':
+        if (!isLeavingRef.current) {
+          setError(message.message || t('game.playerLeft', { name: message.player || '?' }))
+        }
+        wsRef.current?.disconnect()
         break
     }
   }
 
+  const handleLeaveGame = useCallback(() => {
+    isLeavingRef.current = true
+    if (wsRef.current) {
+      wsRef.current.leaveGame()
+      wsRef.current.disconnect()
+    }
+    navigate('/dashboard')
+  }, [navigate])
+
   const handleCardClick = useCallback(
     (card: CardType) => {
       if (!gameState) return
-      
-      // Only allow card play if not in bidding phase and it's your turn
-      if (gameState.bidding_phase || gameState.current_player !== 0) {
+
+      const playerIndex = getYourPlayerIndex(gameState)
+      if (gameState.bidding_phase || gameState.current_player !== playerIndex) {
         return
       }
 
@@ -158,7 +246,8 @@ function GameBoard() {
 
   const handleBid = useCallback(() => {
     if (!gameState || !wsRef.current) return
-    if (gameState.current_bidder !== 0) return
+    const playerIndex = getYourPlayerIndex(gameState)
+    if (gameState.current_bidder !== playerIndex) return
     if (!selectedContract) return
 
     wsRef.current.selectContract(
@@ -173,7 +262,8 @@ function GameBoard() {
 
   const handlePassBid = useCallback(() => {
     if (!gameState || !wsRef.current) return
-    if (gameState.current_bidder !== 0) return
+    const playerIndex = getYourPlayerIndex(gameState)
+    if (gameState.current_bidder !== playerIndex) return
 
     wsRef.current.pass()
   }, [gameState])
@@ -212,9 +302,9 @@ function GameBoard() {
     return (
       <div className="game-board">
         <div className="game-error">
-          <h2>{t('errors.gameNotFound')}</h2>
+          <h2>{t('game.errorTitle')}</h2>
           <p>{error}</p>
-          <Link to="/lobby">{t('common.backToHome')}</Link>
+          <Link to="/dashboard" className="game-home-link">{t('common.home')}</Link>
         </div>
       </div>
     )
@@ -231,36 +321,31 @@ function GameBoard() {
   const playerHand = gameState.your_hand || []
   const playerNames = gameState.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4']
   
-  // CRITICAL: Get your_player_index - if not set, try to infer from other_hands
-  let yourPlayerIndex = gameState.your_player_index
-  if (yourPlayerIndex === undefined || yourPlayerIndex === null) {
-    // Try to infer from other_hands (the one with None is your hand)
-    const noneIndex = gameState.other_hands?.findIndex((h: number | null) => h === null)
-    if (noneIndex !== undefined && noneIndex !== -1) {
-      yourPlayerIndex = noneIndex
-      console.log(`Inferred your_player_index from other_hands: ${yourPlayerIndex}`)
-    } else {
-      yourPlayerIndex = 0
-      console.warn('your_player_index is undefined and could not be inferred, defaulting to 0')
-    }
-  }
-  
-  // Debug logging
-  console.log('Rendering GameBoard:', {
-    yourPlayerIndex,
-    your_player_index_from_state: gameState.your_player_index,
-    playerNames,
-    yourHandSize: playerHand.length,
-    otherHands: gameState.other_hands,
-    currentUsername: userIdRef.current
-  })
-  
-  const isBiddingPhase = gameState.bidding_phase && !gameState.contract
+  const yourPlayerIndex = getYourPlayerIndex(gameState)
+  const isBiddingPhase = Boolean(
+    gameState.bidding_phase && !gameState.bidding_complete && !gameState.contract
+  )
   const isYourBidTurn = isBiddingPhase && gameState.current_bidder === yourPlayerIndex
-  const isYourPlayTurn = !isBiddingPhase && gameState.current_player === yourPlayerIndex && !gameState.round_complete
+  const isYourPlayTurn = !isBiddingPhase && gameState.bidding_complete && Boolean(gameState.contract) && gameState.current_player === yourPlayerIndex && !gameState.round_complete
+
+  const callableAceSuits = ['Eichel', 'Gras', 'Herz', 'Schellen'].filter(suit =>
+    !playerHand.some(c => c.suit === suit && c.rank === 'Ace')
+  )
 
   return (
     <div className="game-board">
+      {bidError && (
+        <div className="game-bid-error" role="alert">
+          {bidError}
+          <button type="button" className="game-bid-error-dismiss" onClick={() => setBidError('')}>×</button>
+        </div>
+      )}
+      {playError && (
+        <div className="game-bid-error" role="alert">
+          {playError}
+          <button type="button" className="game-bid-error-dismiss" onClick={() => setPlayError('')}>×</button>
+        </div>
+      )}
       <div className="game-header">
         <h2>{t('game.title')}</h2>
         {gameState.contract && (
@@ -313,6 +398,9 @@ function GameBoard() {
                 </div>
               )}
               <div className="passes-count">{t('game.passes', { count: gameState.passes_in_a_row })}</div>
+              {reshuffleNotice && (
+                <div className="reshuffle-hint">{t('game.reshuffled')}</div>
+              )}
             </div>
           ) : (
             <div className="trick-display">
@@ -343,6 +431,8 @@ function GameBoard() {
             selectedCard={null}
             sortable={true}
             autoSort={true}
+            contractType={gameState.contract}
+            trumpSuit={gameState.trump_suit || gameState.highest_bid?.trump_suit}
           />
         </div>
       )}
@@ -385,19 +475,25 @@ function GameBoard() {
           {selectedContract === 'Rufer' && (
             <div className="called-ace-select">
               <label>{t('game.calledAce')}:</label>
-              <select value={selectedCalledAce} onChange={(e) => setSelectedCalledAce(e.target.value)}>
+              <select
+                value={selectedCalledAce}
+                onChange={(e) => setSelectedCalledAce(e.target.value)}
+              >
                 <option value="">{t('game.selectCalledAce')}</option>
-                {['Eichel', 'Gras', 'Herz', 'Schellen'].map(suit => (
+                {callableAceSuits.map(suit => (
                   <option key={suit} value={suit}>{t(`game.suits.${suit.toLowerCase()}`)}</option>
                 ))}
               </select>
+              {callableAceSuits.length === 0 && (
+                <p className="called-ace-hint">{t('game.noCallableAces')}</p>
+              )}
             </div>
           )}
           <div className="bidding-actions">
             <button
               className="bid-btn"
               onClick={handleBid}
-              disabled={!selectedContract || (selectedContract === 'Rufer' && !selectedCalledAce)}
+              disabled={!selectedContract || (selectedContract === 'Rufer' && !selectedCalledAce) || (selectedContract === 'Rufer' && callableAceSuits.length === 0)}
             >
               {t('common.makeBid')}
             </button>
@@ -418,13 +514,43 @@ function GameBoard() {
             selectedCard={selectedCard}
             sortable={true}
             autoSort={true}
+            contractType={gameState.contract}
+            trumpSuit={gameState.trump_suit || gameState.highest_bid?.trump_suit}
           />
         </div>
       )}
 
-      <Link to="/lobby" className="back-link">
-        {t('common.backToHome')}
-      </Link>
+      <button type="button" onClick={handleLeaveGame} className="game-leave-btn">
+        {t('common.home')}
+      </button>
+
+      {roundResult && (
+        <div className="round-result-overlay" role="dialog" aria-labelledby="round-result-title">
+          <div className="round-result-panel">
+            <h2 id="round-result-title">{t('game.roundComplete')}</h2>
+            <p className="round-result-outcome">
+              {roundResult.scores.won ? t('game.declarerWon') : t('game.opponentsWon')}
+            </p>
+            <p>{t('game.teamPoints', { points: roundResult.scores.team_points })}</p>
+            <p>{t('game.opponentPoints', { points: roundResult.scores.opponents_points })}</p>
+            <p>{t('game.gamePoints', { points: roundResult.game_points })}</p>
+            {roundResult.scores.schneider && <p className="round-result-bonus">{t('game.schneider')}</p>}
+            {roundResult.scores.schwarz && <p className="round-result-bonus">{t('game.schwarz')}</p>}
+            {roundResult.player_scores && (
+              <ul className="round-result-players">
+                {roundResult.player_scores.map((ps) => (
+                  <li key={ps.name}>
+                    {t('game.playerPoints', { name: ps.name, points: ps.points, tricks: ps.tricks })}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <button type="button" className="round-result-btn" onClick={() => navigate('/dashboard')}>
+              {t('game.backToDashboard')}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

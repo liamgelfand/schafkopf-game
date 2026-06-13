@@ -63,7 +63,7 @@ def test_bidding_phase():
             break
     
     if ace_not_in_hand:
-        result = game.make_bid(0, "Rufer", None, ace_not_in_hand)
+        result, _ = game.make_bid(0, "Rufer", None, ace_not_in_hand)
         assert result == True
         assert game.highest_bid is not None
         assert game.highest_bid["contract_type"] == "Rufer"
@@ -113,11 +113,11 @@ def test_bid_validation():
     
     # Try to bid lower (should fail)
     game.current_bidder_index = 1
-    result = game.make_bid(1, "Rufer")
+    result, _ = game.make_bid(1, "Rufer")
     assert result == False
     
     # Bid higher (should succeed)
-    result = game.make_bid(1, "Solo", Suit.EICHEL)
+    result, _ = game.make_bid(1, "Solo", Suit.EICHEL)
     assert result == True
 
 def test_bidding_completion():

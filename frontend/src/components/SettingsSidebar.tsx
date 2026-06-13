@@ -10,11 +10,8 @@ interface SettingsSidebarProps {
 function SettingsSidebar({ isOpen, onClose }: SettingsSidebarProps) {
   const { t, i18n } = useTranslation()
   const [preferences, setPreferences] = useState({
-    theme: 'light',
-    card_sort: 'suit',
+    card_sort: 'trump',
     auto_sort_cards: true,
-    sound_enabled: true,
-    notifications_enabled: true,
     language: i18n.language || 'en'
   })
 
@@ -47,6 +44,7 @@ function SettingsSidebar({ isOpen, onClose }: SettingsSidebarProps) {
     const newPrefs = { ...preferences, [key]: value }
     setPreferences(newPrefs)
     localStorage.setItem('userPreferences', JSON.stringify(newPrefs))
+    window.dispatchEvent(new Event('storage'))
     
     // If language changed, update i18n
     if (key === 'language') {
@@ -68,20 +66,6 @@ function SettingsSidebar({ isOpen, onClose }: SettingsSidebarProps) {
 
         <div className="settings-content">
           <section className="settings-section">
-            <h3>{t('settings.appearance')}</h3>
-            <div className="setting-item">
-              <label>{t('settings.theme')}</label>
-              <select
-                value={preferences.theme}
-                onChange={(e) => updatePreference('theme', e.target.value)}
-              >
-                <option value="light">{t('settings.light')}</option>
-                <option value="dark">{t('settings.dark')}</option>
-              </select>
-            </div>
-          </section>
-
-          <section className="settings-section">
             <h3>{t('settings.gamePreferences')}</h3>
             <div className="setting-item">
               <label>{t('settings.cardSort')}</label>
@@ -102,30 +86,6 @@ function SettingsSidebar({ isOpen, onClose }: SettingsSidebarProps) {
                   onChange={(e) => updatePreference('auto_sort_cards', e.target.checked)}
                 />
                 {t('settings.autoSortCards')}
-              </label>
-            </div>
-          </section>
-
-          <section className="settings-section">
-            <h3>{t('settings.notifications')}</h3>
-            <div className="setting-item">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={preferences.sound_enabled}
-                  onChange={(e) => updatePreference('sound_enabled', e.target.checked)}
-                />
-                {t('settings.soundEnabled')}
-              </label>
-            </div>
-            <div className="setting-item">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={preferences.notifications_enabled}
-                  onChange={(e) => updatePreference('notifications_enabled', e.target.checked)}
-                />
-                {t('settings.notificationsEnabled')}
               </label>
             </div>
           </section>

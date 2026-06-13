@@ -72,39 +72,40 @@ function Dashboard() {
 
   return (
     <div className="dashboard">
-      <div className="dashboard-header">
-        <h1>{t('dashboard.title')}</h1>
-        <button 
-          className="settings-toggle"
-          onClick={() => setShowSettings(!showSettings)}
-          aria-label={t('common.settings')}
-        >
-          ⚙️
-        </button>
-      </div>
-
       <div className="dashboard-content">
+        <div className="dashboard-header">
+          <h1>{t('dashboard.title')}</h1>
+          <button 
+            className="settings-toggle"
+            onClick={() => setShowSettings(!showSettings)}
+            aria-label={t('common.settings')}
+          >
+            ⚙️
+          </button>
+        </div>
+
         <div className="dashboard-main">
           <section className="quick-actions">
             <h2>{t('dashboard.quickStart')}</h2>
-            <button 
-              className="primary-button"
-              onClick={() => handleCreateRoom(false)}
-              disabled={loading}
-            >
-              {loading ? t('common.creating') : t('dashboard.createNewGame')}
-            </button>
-            <button 
-              className="primary-button"
-              onClick={() => handleCreateRoom(true)}
-              disabled={loading}
-              style={{ marginTop: '0.5rem', background: 'linear-gradient(135deg, #f39c12 0%, #e67e22 100%)' }}
-            >
-              {loading ? t('common.creating') : t('lobby.createPrivateRoom')}
-            </button>
-            <Link to="/lobby" className="secondary-button">
-              {t('dashboard.browseAllGames')}
-            </Link>
+            <div className="action-buttons">
+              <button
+                className="primary-button"
+                onClick={() => handleCreateRoom(false)}
+                disabled={loading}
+              >
+                {loading ? t('common.creating') : t('dashboard.createNewGame')}
+              </button>
+              <button
+                className="primary-button primary-button--private"
+                onClick={() => handleCreateRoom(true)}
+                disabled={loading}
+              >
+                {loading ? t('common.creating') : t('lobby.createPrivateRoom')}
+              </button>
+              <Link to="/lobby" className="secondary-button">
+                {t('dashboard.browseAllGames')}
+              </Link>
+            </div>
           </section>
 
           <section className="active-lobbies">

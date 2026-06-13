@@ -1,347 +1,785 @@
 .game-board {
+
   width: 100%;
-  min-height: 100vh;
-  padding: 1rem;
-  background: #f5f5f5;
+
+  min-height: calc(100vh - 60px);
+
+  padding: var(--space-lg) var(--space-md) var(--space-xl);
+
+  background: var(--gradient-page);
+
 }
+
+
 
 .game-loading,
+
 .game-error {
+
+  background: var(--surface-panel);
+
+  border: 1px solid var(--border-subtle);
+
+  border-radius: var(--radius-lg);
+
+  padding: var(--space-xl);
+
   text-align: center;
-  padding: 3rem;
-  background: white;
-  border-radius: 10px;
-  max-width: 500px;
-  margin: 2rem auto;
+
+  max-width: 480px;
+
+  margin: var(--space-xl) auto;
+
+  box-shadow: var(--shadow-panel);
+
 }
+
+
+
+.game-error h2 {
+
+  font-family: var(--font-display);
+
+  color: var(--burgundy);
+
+  margin: 0 0 var(--space-md);
+
+}
+
+
+
+.game-error p {
+
+  color: var(--ink-muted);
+
+  margin: 0 0 var(--space-lg);
+
+}
+
+
+
+.game-home-link,
+
+.game-leave-btn {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-height: var(--btn-height);
+
+  padding: 0 var(--space-xl);
+
+  background: var(--gradient-wood);
+
+  color: var(--card-cream);
+
+  border: none;
+
+  border-radius: var(--radius-md);
+
+  font-weight: 600;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  font-family: var(--font-ui);
+
+  font-size: 1rem;
+
+}
+
+
 
 .game-header {
-  background: white;
-  padding: 1rem;
-  border-radius: 8px;
-  margin-bottom: 1rem;
+
+  background: var(--surface-panel);
+
+  border: 1px solid var(--border-subtle);
+
+  border-radius: var(--radius-md);
+
+  padding: var(--space-md) var(--space-lg);
+
+  margin: 0 auto var(--space-lg);
+
+  max-width: 960px;
+
   display: flex;
+
   justify-content: space-between;
+
   align-items: center;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+  flex-wrap: wrap;
+
+  gap: var(--space-sm);
+
+  box-shadow: var(--shadow-soft);
+
 }
+
+
 
 .game-header h2 {
+
   margin: 0;
-  color: #333;
+
+  font-family: var(--font-display);
+
+  color: var(--gold-accent);
+
+  font-size: 1.5rem;
+
 }
+
+
 
 .contract-display,
+
 .trick-counter {
-  color: #666;
-  font-size: 0.9rem;
+
+  color: var(--ink-muted);
+
+  font-weight: 600;
+
+  font-size: 0.95rem;
+
 }
+
+
 
 .game-table {
+
   position: relative;
+
   width: 100%;
-  max-width: 900px;
-  height: 600px;
-  margin: 2rem auto;
-  background: linear-gradient(135deg, #1a4d0f 0%, #2d5016 50%, #1a4d0f 100%);
+
+  max-width: min(820px, 94vw);
+
+  height: min(520px, 58vh);
+
+  margin: 0 auto var(--space-lg);
+
+  background: var(--gradient-felt);
+
   border-radius: 50%;
-  box-shadow: 
-    0 20px 60px rgba(0, 0, 0, 0.5),
-    inset 0 0 100px rgba(0, 0, 0, 0.3),
-    0 0 0 8px #8B4513,
-    0 0 0 12px #654321;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 4px solid #3d6b1f;
-  position: relative;
+
+  border: 3px solid var(--felt-light);
+
+  box-shadow:
+
+    0 16px 40px rgba(0, 0, 0, 0.4),
+
+    inset 0 0 60px rgba(0, 0, 0, 0.2),
+
+    0 0 0 6px var(--wood-rail),
+
+    0 0 0 10px var(--wood-dark);
+
 }
 
-.game-table::before {
-  content: '';
-  position: absolute;
-  top: -20px;
-  left: -20px;
-  right: -20px;
-  bottom: -20px;
-  background: radial-gradient(ellipse at center, rgba(139, 69, 19, 0.3) 0%, transparent 70%);
-  border-radius: 50%;
-  z-index: -1;
-}
+
 
 .player-seat {
+
   position: absolute;
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-  padding: 1.25rem;
-  border-radius: 12px;
+
+  background: var(--surface-panel);
+
+  padding: var(--space-sm) var(--space-md);
+
+  border-radius: var(--radius-md);
+
   text-align: center;
-  min-width: 140px;
-  box-shadow: 
-    0 4px 12px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  transition: all 0.3s ease;
-  border: 2px solid #e0e0e0;
+
+  min-width: 110px;
+
+  border: 2px solid var(--border-subtle);
+
+  box-shadow: var(--shadow-soft);
+
+  transition: transform 0.2s, border-color 0.2s;
+
 }
+
+
 
 .player-seat.active {
-  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
-  color: white;
-  box-shadow: 
-    0 8px 20px rgba(76, 175, 80, 0.6),
-    0 0 0 3px rgba(76, 175, 80, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  transform: scale(1.15);
-  border-color: #45a049;
+
+  background: var(--gradient-gold);
+
+  color: var(--wood-dark);
+
+  border-color: var(--gold-accent);
+
+  transform: scale(1.06);
+
   z-index: 10;
+
 }
 
-.player-seat.player-top {
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-}
 
-.player-seat.player-top.active {
-  transform: translateX(-50%) scale(1.1);
-}
 
-.player-seat.player-left {
-  left: 20px;
-  top: 50%;
-  transform: translateY(-50%);
-}
+.player-seat.player-top { top: 16px; left: 50%; transform: translateX(-50%); }
 
-.player-seat.player-left.active {
-  transform: translateY(-50%) scale(1.1);
-}
+.player-seat.player-top.active { transform: translateX(-50%) scale(1.06); }
 
-.player-seat.player-right {
-  right: 20px;
-  top: 50%;
-  transform: translateY(-50%);
-}
+.player-seat.player-left { left: 16px; top: 50%; transform: translateY(-50%); }
 
-.player-seat.player-right.active {
-  transform: translateY(-50%) scale(1.1);
-}
+.player-seat.player-left.active { transform: translateY(-50%) scale(1.06); }
 
-.player-seat.player-bottom {
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-}
+.player-seat.player-right { right: 16px; top: 50%; transform: translateY(-50%); }
 
-.player-seat.player-bottom.active {
-  transform: translateX(-50%) scale(1.1);
-}
+.player-seat.player-right.active { transform: translateY(-50%) scale(1.06); }
+
+.player-seat.player-bottom { bottom: 16px; left: 50%; transform: translateX(-50%); }
+
+.player-seat.player-bottom.active { transform: translateX(-50%) scale(1.06); }
+
+
 
 .player-name {
-  font-weight: bold;
-  margin-bottom: 0.5rem;
+
+  font-weight: 700;
+
+  font-size: 0.9rem;
+
+  margin-bottom: 0.2rem;
+
 }
+
+
 
 .player-cards {
-  font-size: 0.9rem;
-  color: #666;
+
+  font-size: 0.8rem;
+
+  color: var(--ink-muted);
+
 }
 
-.player-seat.active .player-cards {
-  color: rgba(255, 255, 255, 0.9);
-}
+
+
+.player-seat.active .player-cards { color: var(--wood-dark); }
+
+
 
 .table-center {
+
   position: absolute;
-  width: 350px;
-  height: 250px;
+
+  width: min(300px, 72%);
+
+  height: min(200px, 44%);
+
+  background: rgba(247, 240, 227, 0.92);
+
+  border: 2px solid var(--border-subtle);
+
+  border-radius: var(--radius-md);
+
   display: flex;
+
   align-items: center;
+
   justify-content: center;
-  background: rgba(255, 255, 255, 0.98);
-  border-radius: 16px;
-  box-shadow: 
-    0 8px 16px rgba(0, 0, 0, 0.3),
-    inset 0 2px 4px rgba(255, 255, 255, 0.8);
-  border: 2px solid #ddd;
-  backdrop-filter: blur(10px);
+
+  box-shadow: inset 0 2px 8px rgba(44, 36, 22, 0.08);
+
 }
 
-.trick-display {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-}
 
-.empty-trick {
-  color: #999;
-  font-style: italic;
-}
 
 .bidding-status {
+
   text-align: center;
-  padding: 1rem;
+
+  padding: var(--space-md);
+
+  width: 100%;
+
 }
 
-.current-bidder {
-  font-size: 1.2rem;
-  font-weight: bold;
-  margin-bottom: 0.5rem;
-  color: #333;
+
+
+.bidding-status .current-bidder {
+
+  font-weight: 700;
+
+  color: var(--ink);
+
+  margin-bottom: var(--space-xs);
+
 }
 
-.highest-bid {
-  font-size: 1rem;
-  color: #666;
-  margin-bottom: 0.5rem;
-}
 
-.passes-count {
+
+.bidding-status .highest-bid,
+
+.bidding-status .passes-count {
+
   font-size: 0.9rem;
-  color: #999;
+
+  color: var(--ink-muted);
+
+  margin-top: 0.25rem;
+
 }
 
-.bidding-panel {
-  background: white;
-  padding: 1.5rem;
-  border-radius: 10px;
-  margin: 1rem auto;
-  max-width: 600px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-}
 
-.bidding-panel h3 {
-  margin-top: 0;
-  color: #333;
-}
 
-.contract-options {
+.trick-display {
+
   display: flex;
+
+  gap: var(--space-sm);
+
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-  align-items: center;
-}
 
-.contract-btn {
-  padding: 0.75rem 1.5rem;
-  border: 2px solid #ddd;
-  background: white;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: all 0.2s;
-}
-
-.contract-btn:hover:not(.disabled) {
-  background: #f0f0f0;
-  border-color: #999;
-}
-
-.contract-btn.selected {
-  background: #4CAF50;
-  color: white;
-  border-color: #4CAF50;
-}
-
-.contract-btn.disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.solo-group {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin-left: 1rem;
-}
-
-.solo-group span {
-  font-weight: bold;
-  margin-right: 0.5rem;
-}
-
-.called-ace-select {
-  margin: 1rem 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.called-ace-select label {
-  font-weight: bold;
-}
-
-.called-ace-select select {
-  padding: 0.5rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 0.9rem;
-}
-
-.bidding-actions {
-  display: flex;
-  gap: 1rem;
   justify-content: center;
-  margin-top: 1rem;
+
+  align-items: center;
+
+  padding: var(--space-sm);
+
 }
 
-.bid-btn,
-.pass-btn {
-  padding: 0.75rem 2rem;
-  border: none;
-  border-radius: 6px;
-  font-size: 1rem;
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.2s;
+
+
+.empty-trick {
+
+  color: var(--ink-faint);
+
+  font-style: italic;
+
+  font-size: 0.9rem;
+
 }
 
-.bid-btn {
-  background: #4CAF50;
-  color: white;
-}
 
-.bid-btn:hover:not(:disabled) {
-  background: #45a049;
-}
 
-.bid-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.pass-btn {
-  background: #f44336;
-  color: white;
-}
-
-.pass-btn:hover {
-  background: #da190b;
-}
+.bidding-panel,
 
 .your-hand-section {
-  background: white;
-  padding: 1.5rem;
-  border-radius: 10px;
-  margin: 1rem auto;
-  max-width: 900px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+  background: var(--surface-panel);
+
+  border: 1px solid var(--border-subtle);
+
+  border-radius: var(--radius-lg);
+
+  padding: var(--space-lg);
+
+  margin: 0 auto var(--space-md);
+
+  max-width: 960px;
+
+  box-shadow: var(--shadow-soft);
+
 }
 
-.back-link {
+
+
+.bidding-panel h3,
+
+.your-hand-section h3 {
+
+  font-family: var(--font-display);
+
+  color: var(--gold-accent);
+
+  margin: 0 0 var(--space-md);
+
+  font-size: 1.25rem;
+
+}
+
+
+
+.contract-options {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: var(--space-md);
+
+  margin-bottom: var(--space-md);
+
+}
+
+
+
+.contract-btn {
+
+  min-height: 44px;
+
+  padding: 0 var(--space-lg);
+
+  background: var(--surface-muted);
+
+  color: var(--ink);
+
+  border: 2px solid var(--border-subtle);
+
+  border-radius: var(--radius-md);
+
+  font-size: 1rem;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: border-color 0.15s, background 0.15s;
+
+}
+
+
+
+.contract-btn:hover:not(:disabled):not(.disabled) {
+
+  border-color: var(--gold-accent);
+
+}
+
+
+
+.contract-btn.selected {
+
+  background: var(--gradient-gold);
+
+  color: var(--wood-dark);
+
+  border-color: var(--gold-accent);
+
+}
+
+
+
+.contract-btn.disabled,
+
+.contract-btn:disabled {
+
+  opacity: 0.4;
+
+  cursor: not-allowed;
+
+}
+
+
+
+.solo-group {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  align-items: center;
+
+  gap: var(--space-sm);
+
+}
+
+
+
+.solo-group > span {
+
+  font-weight: 700;
+
+  color: var(--ink);
+
+  min-width: 48px;
+
+}
+
+
+
+.solo-group .contract-btn.solo {
+
+  flex: 1;
+
+  min-width: 90px;
+
+}
+
+
+
+.called-ace-select {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: var(--space-md);
+
+  margin-bottom: var(--space-md);
+
+  padding: var(--space-md);
+
+  background: var(--surface-muted);
+
+  border-radius: var(--radius-md);
+
+}
+
+
+
+.called-ace-select label {
+
+  font-weight: 600;
+
+  color: var(--ink);
+
+}
+
+
+
+.called-ace-select select {
+
+  flex: 1;
+
+  min-height: var(--input-height);
+
+  padding: 0 var(--space-md);
+
+  border: 2px solid var(--border-subtle);
+
+  border-radius: var(--radius-sm);
+
+  background: var(--card-cream);
+
+  font-size: 1rem;
+
+}
+
+
+
+.bidding-actions {
+
+  display: flex;
+
+  gap: var(--space-md);
+
+  flex-wrap: wrap;
+
+}
+
+
+
+.bid-btn,
+
+.pass-btn {
+
+  flex: 1;
+
+  min-width: 140px;
+
+  min-height: var(--btn-height);
+
+  padding: 0 var(--space-lg);
+
+  border: none;
+
+  border-radius: var(--radius-md);
+
+  font-size: 1rem;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+}
+
+
+
+.bid-btn {
+
+  background: var(--gradient-gold);
+
+  color: var(--wood-dark);
+
+}
+
+
+
+.bid-btn:disabled {
+
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+}
+
+
+
+.pass-btn {
+
+  background: var(--burgundy);
+
+  color: var(--card-cream);
+
+}
+
+
+
+.game-leave-btn {
+
   display: block;
-  text-align: center;
-  margin: 2rem auto;
-  padding: 0.75rem 2rem;
-  background: #666;
-  color: white;
-  text-decoration: none;
-  border-radius: 6px;
-  max-width: 200px;
-  transition: background 0.2s;
+
+  margin: var(--space-lg) auto 0;
+
 }
 
-.back-link:hover {
-  background: #555;
+.round-result-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(44, 36, 22, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--space-md);
 }
+
+.round-result-panel {
+  background: var(--surface-panel);
+  border: 2px solid var(--gold-accent);
+  border-radius: var(--radius-md);
+  padding: var(--space-xl);
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  box-shadow: var(--shadow-panel);
+}
+
+.round-result-panel h2 {
+  font-family: var(--font-display);
+  color: var(--wood-dark);
+  margin-bottom: var(--space-md);
+}
+
+.round-result-outcome {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--burgundy);
+  margin-bottom: var(--space-sm);
+}
+
+.round-result-bonus {
+  color: var(--gold-dark);
+  font-weight: 700;
+}
+
+.round-result-players {
+  list-style: none;
+  margin: var(--space-md) 0;
+  padding: 0;
+  text-align: left;
+}
+
+.round-result-players li {
+  padding: 0.25rem 0;
+  color: var(--ink);
+}
+
+.round-result-btn {
+  margin-top: var(--space-md);
+  padding: 0.6rem 1.5rem;
+  background: var(--burgundy);
+  color: var(--card-cream);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.round-result-btn:hover {
+  background: var(--burgundy-dark);
+}
+
+
+
+@media (max-width: 768px) {
+
+  .game-table {
+
+    height: min(380px, 50vh);
+
+  }
+
+
+
+  .player-seat {
+
+    min-width: 80px;
+
+    padding: 0.5rem;
+
+    font-size: 0.8rem;
+
+  }
+
+
+
+  .bidding-actions {
+
+    flex-direction: column;
+
+  }
+
+
+
+  .bid-btn,
+
+  .pass-btn {
+
+    width: 100%;
+
+  }
+
+}
+
+.game-bid-error {
+  max-width: 960px;
+  margin: 0 auto var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--error-bg);
+  color: var(--error-text);
+  border: 1px solid var(--error-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  font-weight: 600;
+}
+
+.game-bid-error-dismiss {
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  cursor: pointer;
+  color: var(--error-text);
+  line-height: 1;
+}
+
+.called-ace-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--burgundy);
+}
+
+.reshuffle-hint {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+

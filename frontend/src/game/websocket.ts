@@ -66,6 +66,12 @@ export class GameWebSocket {
     })
   }
 
+  leaveGame() {
+    this.send({
+      type: 'leave_game'
+    })
+  }
+
   selectContract(contract: string, trumpSuit?: string, calledAce?: string) {
     this.send({
       type: 'select_contract',

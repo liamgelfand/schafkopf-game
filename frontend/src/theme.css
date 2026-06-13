@@ -1,0 +1,211 @@
+/* Bavarian Pub — Schafkopf card-room palette */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap');
+
+:root {
+  /* Table */
+  --felt-dark: #0f3d1a;
+  --felt-mid: #1a5c2e;
+  --felt-light: #2a7a42;
+  --wood-rail: #5c3d2e;
+  --wood-dark: #3d2817;
+
+  /* Cards */
+  --card-cream: #f7f0e3;
+  --card-red: #b71c1c;
+  --card-black: #1a1a1a;
+  --card-grass: #1e7a34;
+  --card-grass-light: #3cb356;
+  --card-bell: #c9920a;
+  --card-bell-light: #e8b820;
+
+  /* UI */
+  --gold-accent: #c9a227;
+  --gold-light: #e8c547;
+  --gold-dark: #9a7b1a;
+  --burgundy: #6b1c2a;
+  --burgundy-dark: #4a1220;
+  --parchment: #efe6d4;
+  --parchment-dark: #e0d4bc;
+  --ink: #2c2416;
+  --ink-muted: #5c4f3a;
+  --ink-faint: #8a7b66;
+
+  /* Semantic */
+  --success: #2d6a3e;
+  --error-bg: #fce8e8;
+  --error-text: #8b1a1a;
+  --error-border: #e8b4b4;
+  --warning-bg: #faf3e0;
+  --warning-text: #6b4e12;
+  --warning-border: #c9a227;
+
+  /* Surfaces */
+  --surface-panel: rgba(247, 240, 227, 0.98);
+  --surface-muted: #e8dfd0;
+  --border-subtle: rgba(61, 40, 23, 0.18);
+  --shadow-panel: 0 16px 48px rgba(44, 36, 22, 0.22);
+  --shadow-soft: 0 4px 12px rgba(44, 36, 22, 0.12);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Gradients (subtle, not SaaS-purple) */
+  --gradient-page: linear-gradient(165deg, var(--wood-dark) 0%, #2a1a10 35%, var(--felt-dark) 100%);
+  --gradient-felt: linear-gradient(145deg, var(--felt-dark) 0%, var(--felt-mid) 50%, var(--felt-dark) 100%);
+  --gradient-gold: linear-gradient(135deg, var(--gold-accent) 0%, var(--gold-light) 100%);
+  --gradient-wood: linear-gradient(135deg, var(--wood-rail) 0%, var(--wood-dark) 100%);
+
+  /* Layout */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --page-max-width: 960px;
+  --input-height: 48px;
+  --btn-height: 48px;
+}
+
+/* Shared layout primitives */
+.page-shell {
+  min-height: 100vh;
+  padding: var(--space-xl) var(--space-md);
+  display: flex;
+  justify-content: center;
+}
+
+.page-card {
+  width: 100%;
+  max-width: var(--page-max-width);
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  padding: var(--space-xl);
+}
+
+.page-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.page-nav-link {
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.page-nav-link:hover {
+  color: var(--gold-accent);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.stack-tight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-height);
+  padding: 0 var(--space-lg);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.15s, transform 0.15s;
+  width: 100%;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--gradient-gold);
+  color: var(--wood-dark);
+}
+
+.btn-secondary {
+  background: var(--gradient-wood);
+  color: var(--card-cream);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-muted);
+  border: 2px solid var(--border-subtle);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+}
+
+.form-group label {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.form-group input {
+  width: 100%;
+  min-height: var(--input-height);
+  padding: 0 var(--space-md);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  background: var(--card-cream);
+  color: var(--ink);
+  box-sizing: border-box;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--gold-accent);
+}
+
+.form-group--reserved {
+  min-height: calc(var(--input-height) + 1.75rem + var(--space-xs));
+}
+
+.form-group--reserved.is-hidden {
+  visibility: hidden;
+  pointer-events: none;
+  margin: 0;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  color: var(--gold-accent);
+  font-size: 1.5rem;
+  margin: 0 0 var(--space-md);
+}
+

@@ -2,7 +2,7 @@ from typing import List, Optional
 from app.models.player import Player
 from app.models.deck import Deck
 from app.models.card import Card, Suit, Rank
-from app.game_logic.tricks import determine_trick_winner, is_valid_play
+from app.game_logic.tricks import determine_trick_winner, is_valid_play, get_trumps_in_hand
 from app.game_logic.contracts import RuferContract, WenzContract, SoloContract, Contract
 
 class Game:
@@ -31,6 +31,7 @@ class Game:
         self.passes_in_a_row: int = 0
         self.bidding_complete: bool = False
         self.bids_made: int = 0
+        self.passed_since_bid: set = set()
     
     def add_player(self, name: str, is_ai: bool = False):
         """Add a player to the game"""
@@ -82,32 +83,45 @@ class Game:
         else:
             raise ValueError(f"Unknown contract type: {contract_type}")
     
-    def play_card(self, player_index: int, card: Card) -> bool:
+    def play_card(self, player_index: int, card: Card) -> tuple[bool, str]:
         """
         Play a card from a player's hand
         
         Returns:
-            True if card was played successfully
+            (success, error_message) — error_message is empty on success
         """
+        if self.bidding_phase or not self.bidding_complete or not self.contract_type:
+            return False, "Bidding is not complete"
+
+        if player_index != self.current_player_index:
+            return False, "Not your turn"
+
         player = self.players[player_index]
-        
-        # Validate the play
-        led_suit = self.current_trick[0].suit if self.current_trick else None
-        
-        if not is_valid_play(card, player, led_suit, self.contract_type, self.trump_suit):
-            return False
-        
-        # Remove card from hand and add to trick
+        led_card = self.current_trick[0] if self.current_trick else None
+
+        if card not in player.hand:
+            return False, "That card is not in your hand"
+
+        if not is_valid_play(card, player, led_card, self.contract_type, self.trump_suit):
+            if led_card is not None:
+                if led_card.is_trump(self.contract_type, self.trump_suit):
+                    if get_trumps_in_hand(player, self.contract_type, self.trump_suit):
+                        return False, "You must play a trump"
+                else:
+                    has_suit = any(c.suit == led_card.suit for c in player.hand)
+                    if has_suit:
+                        return False, f"You must follow {led_card.suit.value}"
+            return False, "That card cannot be played on this trick"
+
         if not player.remove_card(card):
-            return False
-        
+            return False, "That card is not in your hand"
+
         self.current_trick.append(card)
-        
-        # Move to next player
+
         if len(self.current_trick) < 4:
             self.current_player_index = (self.current_player_index + 1) % len(self.players)
-        
-        return True
+
+        return True, ""
     
     def complete_trick(self) -> int:
         """
@@ -175,33 +189,33 @@ class Game:
             return 4
         return 0
     
-    def make_bid(self, player_index: int, contract_type: str, trump_suit: Optional[Suit] = None, called_ace: Optional[Suit] = None) -> bool:
-        """Make a bid during the bidding phase"""
+    def make_bid(self, player_index: int, contract_type: str, trump_suit: Optional[Suit] = None, called_ace: Optional[Suit] = None) -> tuple[bool, str]:
+        """Make a bid during the bidding phase. Returns (success, error_message)."""
         if not self.bidding_phase or self.bidding_complete:
-            return False
+            return False, "Bidding has ended"
         
         if player_index != self.current_bidder_index:
-            return False
+            return False, f"Not your turn (waiting for player {self.current_bidder_index})"
 
         # Validate bid parameters
         if contract_type == "Rufer":
-            # Rufer requires calling an ace suit, and you cannot call an ace you hold.
             if called_ace is None:
-                return False
+                return False, "Rufer requires selecting a called ace suit"
             bidder = self.players[player_index]
             called_ace_in_hand = any(
                 (c.suit == called_ace and c.rank == Rank.ACE) for c in bidder.hand
             )
             if called_ace_in_hand:
-                return False
+                return False, "You cannot call an ace suit that is in your hand"
         elif contract_type == "Solo":
             if trump_suit is None:
-                return False
+                return False, "Solo requires a trump suit"
+        elif contract_type not in ("Wenz", "Rufer", "Solo"):
+            return False, f"Unknown contract type: {contract_type}"
         
         # Check if bid is higher than current highest
         bid_rank = self.get_contract_rank(contract_type, trump_suit)
         if self.highest_bid:
-            # Convert string back to Suit enum for comparison
             highest_trump = None
             if self.highest_bid.get("trump_suit"):
                 try:
@@ -213,11 +227,9 @@ class Game:
                 highest_trump,
                 is_suited=bool(highest_trump) and self.highest_bid["contract_type"] == "Wenz",
             )
-            # Must strictly outrank the current highest bid; equal rank cannot override.
             if bid_rank <= highest_rank:
-                return False
+                return False, "Your bid must be higher than the current highest bid"
         
-        # Set as highest bid - convert Suit enums to strings for JSON serialization
         self.highest_bid = {
             "contract_type": contract_type,
             "trump_suit": trump_suit.value if trump_suit else None,
@@ -225,12 +237,11 @@ class Game:
             "bidder_index": player_index
         }
         self.passes_in_a_row = 0
+        self.passed_since_bid = set()
         self.bids_made += 1
-        
-        # Move to next player
         self.current_bidder_index = (self.current_bidder_index + 1) % len(self.players)
         
-        return True
+        return True, ""
     
     def pass_bid(self, player_index: int) -> bool:
         """Pass during the bidding phase"""
@@ -239,26 +250,66 @@ class Game:
         
         if player_index != self.current_bidder_index:
             return False
-        
+
+        bidder_index = self.highest_bid["bidder_index"] if self.highest_bid else None
+        if bidder_index is not None and player_index == bidder_index:
+            return False
+
         self.passes_in_a_row += 1
         self.bids_made += 1
-        
+
         num_players = len(self.players)
-        # If someone bid and then 3 passes, end bidding.
-        if self.highest_bid and self.passes_in_a_row >= (num_players - 1):
-            self.end_bidding_phase()
+
+        if self.highest_bid:
+            self.passed_since_bid.add(player_index)
+            non_bidders = num_players - 1
+            if len(self.passed_since_bid) >= non_bidders:
+                self.end_bidding_phase()
+                return True
+        elif self.bids_made >= num_players:
+            self.reshuffle_and_restart_bidding()
             return True
 
-        # If nobody bid and everyone passed once, end bidding with no contract selected.
-        if not self.highest_bid and self.bids_made >= num_players:
-            self.bidding_phase = False
-            self.bidding_complete = True
-            return True
-        
-        # Move to next player
-        self.current_bidder_index = (self.current_bidder_index + 1) % len(self.players)
-        
+        self.current_bidder_index = (self.current_bidder_index + 1) % num_players
+        if self.highest_bid:
+            while self.current_bidder_index == self.highest_bid["bidder_index"]:
+                self.current_bidder_index = (self.current_bidder_index + 1) % num_players
+
         return True
+    
+    def reshuffle_and_restart_bidding(self):
+        """Redeal cards and start a new bidding round after all players passed."""
+        import random
+
+        for player in self.players:
+            player.hand = []
+            player.tricks_won = []
+            player.points = 0
+
+        self.current_trick = []
+        self.trick_number = 0
+        self.all_tricks = []
+        self.contract = None
+        self.contract_type = None
+        self.declarer_index = None
+        self.partner_index = None
+        self.trump_suit = None
+        self.highest_bid = None
+        self.passes_in_a_row = 0
+        self.passed_since_bid = set()
+        self.bids_made = 0
+        self.bidding_phase = True
+        self.bidding_complete = False
+
+        self.deck.reset()
+        self.deck.shuffle()
+        hands = self.deck.deal(len(self.players))
+        for i, hand in enumerate(hands):
+            self.players[i].hand = hand
+
+        self.current_bidder_index = random.randint(0, len(self.players) - 1)
+        self.initial_bidder_index = self.current_bidder_index
+        self.current_player_index = self.current_bidder_index
     
     def end_bidding_phase(self):
         """End the bidding phase and set the contract"""

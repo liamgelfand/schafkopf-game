@@ -76,7 +76,7 @@
 
 .settings-section h3 {
   margin: 0 0 1rem 0;
-  color: #4CAF50;
+  color: var(--gold-accent);
   font-size: 1.1rem;
 }
 

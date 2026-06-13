@@ -8,14 +8,16 @@
 .tutorial-container {
   max-width: 900px;
   width: 100%;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--surface-panel);
   padding: 2rem;
   border-radius: 20px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-panel);
+  border: 1px solid var(--border-subtle);
 }
 
 .tutorial h1 {
-  color: #667eea;
+  font-family: var(--font-display);
+  color: var(--gold-accent);
   margin-bottom: 2rem;
   text-align: center;
 }
@@ -31,13 +33,13 @@
 }
 
 .tutorial-section h2 {
-  color: #667eea;
+  color: var(--gold-accent);
   margin-bottom: 1rem;
   font-size: 1.5rem;
 }
 
 .tutorial-section h3 {
-  color: #764ba2;
+  color: var(--wood-rail);
   margin-top: 1rem;
   margin-bottom: 0.5rem;
 }
@@ -65,7 +67,7 @@
   padding: 1rem;
   border-radius: 8px;
   margin-bottom: 1rem;
-  border-left: 4px solid #667eea;
+  border-left: 4px solid var(--gold-accent);
 }
 
 .contract-explanation h3 {
@@ -106,14 +108,14 @@
 }
 
 .tutorial-button.primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--gold-accent) 0%, var(--wood-rail) 100%);
   color: white !important;
   border-color: transparent;
   box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
 }
 
 .tutorial-button.primary:hover {
-  background: linear-gradient(135deg, #5568d3 0%, #6a1b9a 100%);
+  background: linear-gradient(135deg, var(--gold-dark) 0%, var(--burgundy-dark) 100%);
   box-shadow: 0 10px 20px rgba(102, 126, 234, 0.5);
   transform: translateY(-3px);
   color: white !important;

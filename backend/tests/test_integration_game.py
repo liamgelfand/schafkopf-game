@@ -64,23 +64,23 @@ class TestGameIntegration:
         
         if ace_not_in_hand:
             # Player 0: Rufer
-            assert game.make_bid(0, "Rufer", None, ace_not_in_hand) == True
+            assert game.make_bid(0, "Rufer", None, ace_not_in_hand)[0] == True
             assert game.highest_bid["contract_type"] == "Rufer"
             
             # Player 1: Wenz (higher)
             game.current_bidder_index = 1
-            assert game.make_bid(1, "Wenz") == True
+            assert game.make_bid(1, "Wenz")[0] == True
             assert game.highest_bid["contract_type"] == "Wenz"
             
             # Player 2: Suited Wenz (higher)
             game.current_bidder_index = 2
-            assert game.make_bid(2, "Wenz", Suit.EICHEL) == True
+            assert game.make_bid(2, "Wenz", Suit.EICHEL)[0] == True
             assert game.highest_bid["contract_type"] == "Wenz"
             assert game.highest_bid["trump_suit"] == Suit.EICHEL.value
             
             # Player 3: Solo (highest)
             game.current_bidder_index = 3
-            assert game.make_bid(3, "Solo", Suit.GRAS) == True
+            assert game.make_bid(3, "Solo", Suit.GRAS)[0] == True
             assert game.highest_bid["contract_type"] == "Solo"
             assert game.highest_bid["trump_suit"] == Suit.GRAS.value
         else:

@@ -1,4 +1,5 @@
 from typing import List
+from typing import Optional
 from app.models.card import Card
 
 class Player:
@@ -35,33 +36,12 @@ class Player:
     
     def get_valid_plays(
         self,
-        led_suit: 'Suit',
+        led_card: Optional['Card'],
         contract_type: str,
         trump_suit: 'Suit' = None
     ) -> List[Card]:
-        """
-        Get all valid cards the player can play
-        
-        Args:
-            led_suit: The suit that was led (None if leading)
-            contract_type: Type of contract
-            trump_suit: For Solo contracts, the chosen trump suit
-        
-        Returns:
-            List of valid cards to play
-        """
-        if led_suit is None:
-            # Leading - can play any card
-            return self.hand.copy()
-        
-        # Must follow suit if possible
-        cards_of_led_suit = [c for c in self.hand if c.suit == led_suit]
-        
-        if cards_of_led_suit:
-            return cards_of_led_suit
-        
-        # Can't follow suit - can play any card
-        return self.hand.copy()
+        from app.game_logic.tricks import get_valid_plays as tricks_get_valid_plays
+        return tricks_get_valid_plays(self, led_card, contract_type, trump_suit)
     
     def add_trick(self, trick: List[Card]):
         """Add a won trick to the player's collection"""

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import './Stats.css'
 
 interface GameHistory {
@@ -22,6 +23,7 @@ interface PlayerStats {
 }
 
 function Stats() {
+  const { t } = useTranslation()
   const [stats, setStats] = useState<PlayerStats | null>(null)
   const [history, setHistory] = useState<GameHistory[]>([])
   const [loading, setLoading] = useState(true)
@@ -33,7 +35,6 @@ function Stats() {
   const loadStats = async () => {
     const token = localStorage.getItem('token')
     if (!token) {
-      // Not logged in - show zeros
       setStats({
         gamesPlayed: 0,
         gamesWon: 0,
@@ -48,7 +49,6 @@ function Stats() {
     }
 
     try {
-      // Load stats
       const statsResponse = await fetch('/api/stats', {
         headers: {
           'Authorization': `Bearer ${token}`
@@ -66,7 +66,6 @@ function Stats() {
           schwarzCount: statsData.schwarzCount || 0,
         })
       } else {
-        // No stats yet - show zeros
         setStats({
           gamesPlayed: 0,
           gamesWon: 0,
@@ -77,7 +76,6 @@ function Stats() {
         })
       }
 
-      // Load history
       const historyResponse = await fetch('/api/history', {
         headers: {
           'Authorization': `Bearer ${token}`
@@ -92,7 +90,6 @@ function Stats() {
       }
     } catch (err) {
       console.error('Failed to load stats:', err)
-      // Show zeros on error
       setStats({
         gamesPlayed: 0,
         gamesWon: 0,
@@ -111,7 +108,7 @@ function Stats() {
     return (
       <div className="stats">
         <div className="stats-container">
-          <p>Loading statistics...</p>
+          <p>{t('stats.loading')}</p>
         </div>
       </div>
     )
@@ -120,46 +117,50 @@ function Stats() {
   return (
     <div className="stats">
       <div className="stats-container">
-        <h1>Statistics</h1>
+        <nav className="page-nav">
+          <Link to="/dashboard" className="page-nav-link">{t('common.home')}</Link>
+        </nav>
+
+        <h1>{t('stats.title')}</h1>
 
         {stats && (
           <div className="stats-grid">
             <div className="stat-card">
-              <div className="stat-label">Games Played</div>
+              <div className="stat-label">{t('stats.gamesPlayed')}</div>
               <div className="stat-value">{stats.gamesPlayed}</div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-label">Games Won</div>
+              <div className="stat-label">{t('stats.gamesWon')}</div>
               <div className="stat-value">{stats.gamesWon}</div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-label">Win Rate</div>
+              <div className="stat-label">{t('stats.winRate')}</div>
               <div className="stat-value">{stats.winRate}%</div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-label">Total Points</div>
+              <div className="stat-label">{t('stats.totalPoints')}</div>
               <div className="stat-value">{stats.totalPoints}</div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-label">Schneider</div>
+              <div className="stat-label">{t('stats.schneider')}</div>
               <div className="stat-value">{stats.schneiderCount}</div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-label">Schwarz</div>
+              <div className="stat-label">{t('stats.schwarz')}</div>
               <div className="stat-value">{stats.schwarzCount}</div>
             </div>
           </div>
         )}
 
         <div className="history-section">
-          <h2>Game History</h2>
+          <h2>{t('stats.gameHistory')}</h2>
           {history.length === 0 ? (
-            <p className="no-history">No games played yet.</p>
+            <p className="no-history">{t('stats.noHistory')}</p>
           ) : (
             <div className="history-list">
               {history.map((game) => (
@@ -167,13 +168,13 @@ function Stats() {
                   <div className="history-main">
                     <span className="history-contract">{game.contractType}</span>
                     <span className={`history-result ${game.won ? 'won' : 'lost'}`}>
-                      {game.won ? 'Won' : 'Lost'}
+                      {game.won ? t('stats.won') : t('stats.lost')}
                     </span>
                   </div>
                   <div className="history-details">
-                    <span>{game.points} points</span>
-                    {game.schneider && <span className="badge schneider">Schneider</span>}
-                    {game.schwarz && <span className="badge schwarz">Schwarz</span>}
+                    <span>{t('stats.points', { count: game.points })}</span>
+                    {game.schneider && <span className="badge schneider">{t('stats.schneider')}</span>}
+                    {game.schwarz && <span className="badge schwarz">{t('stats.schwarz')}</span>}
                     <span className="history-date">
                       {game.date ? new Date(game.date).toLocaleDateString() : ''}
                     </span>
@@ -183,10 +184,6 @@ function Stats() {
             </div>
           )}
         </div>
-
-        <Link to="/" className="back-button">
-          Back to Home
-        </Link>
       </div>
     </div>
   )

@@ -163,8 +163,10 @@ async def set_ready(
         manager.game_rooms[room_id] = room
         
         # Randomly select starting player for bidding
-        game.current_bidder_index = random.randint(0, 3)
-        game.current_player_index = game.current_bidder_index
+        starting_bidder = random.randint(0, len(game.players) - 1)
+        game.current_bidder_index = starting_bidder
+        game.initial_bidder_index = starting_bidder
+        game.current_player_index = starting_bidder
         
         # Map user IDs to player indices - IMPORTANT: Use the order players were added to game
         user_ids = [p["username"] for p in room.players]
@@ -206,6 +208,7 @@ async def set_ready(
                     "players": [p.name for p in game.players],  # Use actual game player names
                     "your_player_index": player_index,
                     "bidding_phase": game.bidding_phase and not game.bidding_complete,
+                    "bidding_complete": game.bidding_complete,
                     "current_bidder": game.current_bidder_index if game.bidding_phase else None,
                     "highest_bid": game.highest_bid,
                     "passes_in_a_row": game.passes_in_a_row
@@ -237,8 +240,9 @@ async def start_game(
     manager.game_rooms[room_id] = room
     
     # Randomly select starting player for bidding (dealer)
-    starting_bidder = random.randint(0, 3)
+    starting_bidder = random.randint(0, len(game.players) - 1)
     game.current_bidder_index = starting_bidder
+    game.initial_bidder_index = starting_bidder
     game.current_player_index = starting_bidder
     
     # Map user IDs to player indices - IMPORTANT: Use the order players were added to game
@@ -281,6 +285,7 @@ async def start_game(
                 "players": [p.name for p in game.players],
                 "your_player_index": player_index,
                 "bidding_phase": game.bidding_phase and not game.bidding_complete,
+                "bidding_complete": game.bidding_complete,
                 "current_bidder": game.current_bidder_index if game.bidding_phase else None,
                 "highest_bid": game.highest_bid,
                 "passes_in_a_row": game.passes_in_a_row

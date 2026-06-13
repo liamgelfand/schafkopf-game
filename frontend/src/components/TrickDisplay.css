@@ -13,7 +13,7 @@
 
 .trick-display h3 {
   margin-bottom: 1rem;
-  color: #667eea;
+  color: var(--gold-accent);
 }
 
 .trick-cards {

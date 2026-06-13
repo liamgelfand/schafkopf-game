@@ -1,133 +1,129 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import './Tutorial.css'
 
 function Tutorial() {
+  const { t } = useTranslation()
+  const isLoggedIn = !!localStorage.getItem('token')
+
   return (
     <div className="tutorial">
       <div className="tutorial-container">
-        <h1>Schafkopf Tutorial</h1>
+        <nav className="page-nav">
+          <Link to={isLoggedIn ? '/dashboard' : '/'} className="page-nav-link">
+            {isLoggedIn ? t('common.home') : t('common.backToHome')}
+          </Link>
+        </nav>
+
+        <h1>{t('tutorial.title')}</h1>
 
         <section className="tutorial-section">
-          <h2>Overview</h2>
-          <p>
-            Schafkopf is a traditional German trick-taking card game played with 4 players
-            using a 32-card deck. The goal is to score at least 61 out of 120 possible points
-            through strategic card play.
-          </p>
+          <h2>{t('tutorial.overviewTitle')}</h2>
+          <p>{t('tutorial.overviewText')}</p>
         </section>
 
         <section className="tutorial-section">
-          <h2>The Deck</h2>
-          <p>The game uses a 32-card deck with four suits:</p>
+          <h2>{t('tutorial.deckTitle')}</h2>
+          <p>{t('tutorial.deckIntro')}</p>
           <ul>
-            <li><strong>Eichel</strong> (Acorns) ♠</li>
-            <li><strong>Gras</strong> (Leaves) ♣</li>
-            <li><strong>Herz</strong> (Hearts) ♥</li>
-            <li><strong>Schellen</strong> (Bells) ♦</li>
+            <li><strong>{t('tutorial.suitEichel')}</strong> ♠</li>
+            <li><strong>{t('tutorial.suitGras')}</strong> ♣</li>
+            <li><strong>{t('tutorial.suitHerz')}</strong> ♥</li>
+            <li><strong>{t('tutorial.suitSchellen')}</strong> ♦</li>
           </ul>
-          <p>Each suit contains: Ace, King, Ober, Unter, Ten, 9, 8, 7</p>
+          <p>{t('tutorial.deckCards')}</p>
         </section>
 
         <section className="tutorial-section">
-          <h2>Card Values</h2>
+          <h2>{t('tutorial.valuesTitle')}</h2>
           <ul>
-            <li><strong>Ace:</strong> 11 points</li>
-            <li><strong>Ten:</strong> 10 points</li>
-            <li><strong>King:</strong> 4 points</li>
-            <li><strong>Ober:</strong> 3 points</li>
-            <li><strong>Unter:</strong> 2 points</li>
-            <li><strong>9, 8, 7:</strong> 0 points</li>
+            <li><strong>{t('tutorial.valueAce')}</strong></li>
+            <li><strong>{t('tutorial.valueTen')}</strong></li>
+            <li><strong>{t('tutorial.valueKing')}</strong></li>
+            <li><strong>{t('tutorial.valueOber')}</strong></li>
+            <li><strong>{t('tutorial.valueUnter')}</strong></li>
+            <li><strong>{t('tutorial.valueLow')}</strong></li>
           </ul>
-          <p>Total: 120 points per round</p>
+          <p>{t('tutorial.valuesTotal')}</p>
         </section>
 
         <section className="tutorial-section">
-          <h2>Contracts</h2>
+          <h2>{t('tutorial.contractsTitle')}</h2>
 
           <div className="contract-explanation">
-            <h3>Rufer (Calling Game)</h3>
-            <p>
-              The declarer calls an Ace they don't hold. The player holding that Ace becomes
-              their partner. Together they play against the other two players.
-            </p>
-            <p><strong>Trumps:</strong> All Obers + Unters + all Hearts (14 trumps)</p>
+            <h3>{t('tutorial.ruferTitle')}</h3>
+            <p>{t('tutorial.ruferText')}</p>
+            <p><strong>{t('tutorial.ruferTrumps')}</strong></p>
           </div>
 
           <div className="contract-explanation">
-            <h3>Wenz</h3>
-            <p>
-              The declarer plays solo against all three opponents. Only Unters are trumps.
-            </p>
-            <p><strong>Trumps:</strong> Only Unters (4 trumps)</p>
+            <h3>{t('tutorial.wenzTitle')}</h3>
+            <p>{t('tutorial.wenzText')}</p>
+            <p><strong>{t('tutorial.wenzTrumps')}</strong></p>
           </div>
 
           <div className="contract-explanation">
-            <h3>Solo</h3>
-            <p>
-              The declarer plays solo and chooses a trump suit. All cards of that suit plus
-              all Obers and Unters are trumps.
-            </p>
-            <p><strong>Trumps:</strong> Chosen suit + all Obers + all Unters</p>
+            <h3>{t('tutorial.soloTitle')}</h3>
+            <p>{t('tutorial.soloText')}</p>
+            <p><strong>{t('tutorial.soloTrumps')}</strong></p>
           </div>
         </section>
 
         <section className="tutorial-section">
-          <h2>Gameplay</h2>
+          <h2>{t('tutorial.gameplayTitle')}</h2>
           <ol>
-            <li>Each player receives 8 cards</li>
-            <li>Players bid for contracts (or play Rufer by default)</li>
-            <li>Players take turns playing cards in tricks</li>
-            <li>Must follow suit if possible</li>
-            <li>Highest card of led suit (or highest trump) wins the trick</li>
-            <li>After 8 tricks, points are calculated</li>
+            <li>{t('tutorial.step1')}</li>
+            <li>{t('tutorial.step2')}</li>
+            <li>{t('tutorial.step3')}</li>
+            <li>{t('tutorial.step4')}</li>
+            <li>{t('tutorial.step5')}</li>
+            <li>{t('tutorial.step6')}</li>
           </ol>
         </section>
 
         <section className="tutorial-section">
-          <h2>Scoring</h2>
+          <h2>{t('tutorial.scoringTitle')}</h2>
           <ul>
-            <li><strong>Base Win:</strong> 61-90 points</li>
-            <li><strong>Schneider:</strong> 91-120 points (double points)</li>
-            <li><strong>Schwarz:</strong> All 8 tricks won (double points again)</li>
+            <li><strong>{t('tutorial.scoreBase')}</strong></li>
+            <li><strong>{t('tutorial.scoreSchneider')}</strong></li>
+            <li><strong>{t('tutorial.scoreSchwarz')}</strong></li>
           </ul>
-          <p>
-            Contract values: Rufer = 1 point, Wenz = 2 points, Solo = 3 points
-          </p>
+          <p>{t('tutorial.scoreContracts')}</p>
         </section>
 
         <section className="tutorial-section">
-          <h2>Trump Order</h2>
-          <p>In Rufer and Solo contracts, trumps rank as follows (highest to lowest):</p>
+          <h2>{t('tutorial.trumpOrderTitle')}</h2>
+          <p>{t('tutorial.trumpOrderIntro')}</p>
           <ol>
-            <li>Herz Ober (highest)</li>
-            <li>Eichel Ober</li>
-            <li>Gras Ober</li>
-            <li>Schellen Ober</li>
-            <li>Herz Unter</li>
-            <li>Eichel Unter</li>
-            <li>Gras Unter</li>
-            <li>Schellen Unter</li>
-            <li>Herz Ace, Ten, King, 9, 8, 7 (in Rufer only)</li>
+            <li>{t('tutorial.trump1')}</li>
+            <li>{t('tutorial.trump2')}</li>
+            <li>{t('tutorial.trump3')}</li>
+            <li>{t('tutorial.trump4')}</li>
+            <li>{t('tutorial.trump5')}</li>
+            <li>{t('tutorial.trump6')}</li>
+            <li>{t('tutorial.trump7')}</li>
+            <li>{t('tutorial.trump8')}</li>
+            <li>{t('tutorial.trump9')}</li>
           </ol>
         </section>
 
         <div className="tutorial-actions">
-          {localStorage.getItem('token') ? (
+          {isLoggedIn ? (
             <>
               <Link to="/lobby" className="tutorial-button primary">
-                Play Now
+                {t('tutorial.playNow')}
               </Link>
               <Link to="/dashboard" className="tutorial-button">
-                Dashboard
+                {t('tutorial.goHome')}
               </Link>
             </>
           ) : (
             <>
               <Link to="/login" className="tutorial-button primary">
-                Login / Register
+                {t('home.loginRegister')}
               </Link>
               <Link to="/" className="tutorial-button">
-                Back to Home
+                {t('common.backToHome')}
               </Link>
             </>
           )}

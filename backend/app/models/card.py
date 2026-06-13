@@ -20,7 +20,18 @@ class Rank(Enum):
 class Card:
     """Represents a single card in the Schafkopf deck"""
     
-    # Card point values
+    # Trump suit cards (Hearts in Rufer, chosen suit in Solo): Ace > 10 > K > 9 > 8 > 7
+    TRUMP_SUIT_CARD_ORDER = [
+        Rank.ACE, Rank.TEN, Rank.KING, Rank.NINE, Rank.EIGHT, Rank.SEVEN,
+    ]
+
+    # Plain (non-trump) suit cards — Ober/Unter excluded when they are trumps
+    RUFER_PLAIN_RANK_ORDER = [
+        Rank.ACE, Rank.TEN, Rank.KING, Rank.NINE, Rank.EIGHT, Rank.SEVEN,
+    ]
+    WENZ_PLAIN_RANK_ORDER = [
+        Rank.ACE, Rank.TEN, Rank.KING, Rank.OBER, Rank.NINE, Rank.EIGHT, Rank.SEVEN,
+    ]
     POINT_VALUES = {
         Rank.ACE: 11,
         Rank.TEN: 10,
@@ -98,75 +109,95 @@ class Card:
         
         # If both are trumps, compare by rank order
         if this_trump and other_trump:
-            return self._compare_trump_ranks(other)
+            return self._compare_trump_ranks(other, contract_type, trump_suit)
         
-        # Both are non-trumps - must follow suit
-        if self.suit != led_suit or other.suit != led_suit:
-            # Invalid comparison - should not happen in valid game
+        # Both are non-trumps — only led-suit cards participate
+        if self.suit != led_suit and other.suit == led_suit:
+            return -1
+        if self.suit == led_suit and other.suit != led_suit:
+            return 1
+        if self.suit != led_suit and other.suit != led_suit:
             return 0
         
-        # Compare by rank order (non-trump)
-        return self._compare_non_trump_ranks(other)
+        return self._compare_non_trump_ranks(other, contract_type)
     
-    def _compare_trump_ranks(self, other: 'Card') -> int:
-        """Compare ranks when both cards are trumps"""
-        # Trump rank order (highest to lowest):
-        # Herz Ober, Eichel Ober, Gras Ober, Schellen Ober,
-        # Herz Unter, Eichel Unter, Gras Unter, Schellen Unter,
-        # Then Hearts in order: Ace, Ten, King, 9, 8, 7
-        
-        # Obers are highest
+    def _compare_trump_ranks(
+        self,
+        other: 'Card',
+        contract_type: str,
+        trump_suit: Optional[Suit] = None,
+    ) -> int:
+        """
+        Trump order (Bavarian Schafkopf):
+        Obers: Eichel > Gras > Herz > Schellen
+        Unters: Eichel > Gras > Herz > Schellen
+        Then contract-specific suit cards (Hearts in Rufer, chosen suit in Solo)
+        Wenz: only Unters, same suit order
+        """
+        suit_order = [Suit.EICHEL, Suit.GRAS, Suit.HERZ, Suit.SCHELLEN]
+
+        def compare_by_suit(a: 'Card', b: 'Card') -> int:
+            a_idx = suit_order.index(a.suit)
+            b_idx = suit_order.index(b.suit)
+            if a_idx < b_idx:
+                return 1
+            if a_idx > b_idx:
+                return -1
+            return 0
+
+        # Obers beat everything else
         if self.rank == Rank.OBER and other.rank != Rank.OBER:
             return 1
         if self.rank != Rank.OBER and other.rank == Rank.OBER:
             return -1
-        
-        # If both are Obers, compare by suit
         if self.rank == Rank.OBER and other.rank == Rank.OBER:
-            ober_order = [Suit.HERZ, Suit.EICHEL, Suit.GRAS, Suit.SCHELLEN]
-            self_idx = ober_order.index(self.suit)
-            other_idx = ober_order.index(other.suit)
-            if self_idx < other_idx:
-                return 1
-            if self_idx > other_idx:
-                return -1
-            return 0
-        
-        # Unters are next
+            return compare_by_suit(self, other)
+
+        # Unters beat remaining trump types
         if self.rank == Rank.UNTER and other.rank != Rank.UNTER:
             return 1
         if self.rank != Rank.UNTER and other.rank == Rank.UNTER:
             return -1
-        
-        # If both are Unters, compare by suit
         if self.rank == Rank.UNTER and other.rank == Rank.UNTER:
-            unter_order = [Suit.HERZ, Suit.EICHEL, Suit.GRAS, Suit.SCHELLEN]
-            self_idx = unter_order.index(self.suit)
-            other_idx = unter_order.index(other.suit)
-            if self_idx < other_idx:
-                return 1
-            if self_idx > other_idx:
-                return -1
+            return compare_by_suit(self, other)
+
+        if contract_type == "Wenz":
             return 0
-        
-        # Both are Hearts (non-Ober/Unter)
-        # Order: Ace, Ten, King, 9, 8, 7
-        heart_order = [Rank.ACE, Rank.TEN, Rank.KING, Rank.NINE, Rank.EIGHT, Rank.SEVEN]
-        self_idx = heart_order.index(self.rank)
-        other_idx = heart_order.index(other.rank)
-        if self_idx < other_idx:
-            return 1
-        if self_idx > other_idx:
-            return -1
+
+        # Remaining trump cards: Hearts (Rufer) or trump suit (Solo)
+        if contract_type == "Solo" and trump_suit:
+            if self.suit == trump_suit and other.suit == trump_suit:
+                self_idx = self.TRUMP_SUIT_CARD_ORDER.index(self.rank)
+                other_idx = self.TRUMP_SUIT_CARD_ORDER.index(other.rank)
+                if self_idx < other_idx:
+                    return 1
+                if self_idx > other_idx:
+                    return -1
+                return 0
+            if self.suit == trump_suit:
+                return 1
+            if other.suit == trump_suit:
+                return -1
+
+        if contract_type == "Rufer":
+            if self.suit == Suit.HERZ and other.suit == Suit.HERZ:
+                self_idx = self.TRUMP_SUIT_CARD_ORDER.index(self.rank)
+                other_idx = self.TRUMP_SUIT_CARD_ORDER.index(other.rank)
+                if self_idx < other_idx:
+                    return 1
+                if self_idx > other_idx:
+                    return -1
+                return 0
+
         return 0
     
-    def _compare_non_trump_ranks(self, other: 'Card') -> int:
-        """Compare ranks when both cards are non-trumps of the same suit"""
-        # Non-trump rank order (highest to lowest): Ace, Ten, King, Ober, Unter, 9, 8, 7
-        rank_order = [
-            Rank.ACE, Rank.TEN, Rank.KING, Rank.OBER,
-            Rank.UNTER, Rank.NINE, Rank.EIGHT, Rank.SEVEN
-        ]
+    def _compare_non_trump_ranks(self, other: 'Card', contract_type: str) -> int:
+        """Compare plain-suit cards when neither is trump."""
+        if contract_type == "Wenz":
+            rank_order = self.WENZ_PLAIN_RANK_ORDER
+        else:
+            # Rufer and Solo: Ober/Unter are trumps, not plain-suit ranks
+            rank_order = self.RUFER_PLAIN_RANK_ORDER
         self_idx = rank_order.index(self.rank)
         other_idx = rank_order.index(other.rank)
         if self_idx < other_idx:

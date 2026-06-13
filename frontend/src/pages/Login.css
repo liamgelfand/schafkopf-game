@@ -1,117 +1,92 @@
 .login-page {
-  min-height: 100vh;
+  min-height: calc(100vh - 60px);
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 2rem;
+  padding: var(--space-xl) var(--space-md);
 }
 
 .login-container {
-  background: rgba(255, 255, 255, 0.98);
-  padding: 3rem;
-  border-radius: 24px;
-  box-shadow: 
-    0 20px 60px rgba(0, 0, 0, 0.3),
-    0 0 0 1px rgba(255, 255, 255, 0.1) inset;
-  max-width: 450px;
+  background: var(--surface-panel);
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  border: 1px solid var(--border-subtle);
+  max-width: 420px;
   width: 100%;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  margin: 0 auto;
 }
 
 .login-container h1 {
   text-align: center;
-  font-size: 3rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 2rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--gold-accent);
+  margin: 0 0 var(--space-lg);
 }
 
 .auth-tabs {
   display: flex;
-  gap: 1rem;
-  margin-bottom: 2rem;
-  border-bottom: 2px solid #eee;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+  border-bottom: 2px solid var(--border-subtle);
 }
 
 .auth-tabs button {
   flex: 1;
-  padding: 0.75rem 1rem;
+  padding: var(--space-sm) var(--space-md);
   background: transparent;
   border: none;
   border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
   font-size: 1rem;
   font-weight: 600;
-  color: #666;
+  color: var(--ink-muted);
   cursor: pointer;
-  transition: all 0.3s ease;
 }
 
 .auth-tabs button.active {
-  color: #667eea;
-  border-bottom-color: #667eea;
+  color: var(--gold-accent);
+  border-bottom-color: var(--gold-accent);
 }
 
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  align-items: stretch;
+  gap: var(--space-md);
+  width: 100%;
 }
 
-.form-group {
+.auth-form-body {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-md);
+  width: 100%;
 }
 
-.form-group label {
-  font-weight: 600;
-  color: #333;
-  font-size: 0.9rem;
-}
-
-.form-group input {
-  padding: 0.75rem 1rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  font-size: 1rem;
-  transition: all 0.3s ease;
-}
-
-.form-group input:focus {
-  outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-}
-
-.error-message {
-  background: #fee;
-  color: #c33;
-  padding: 0.75rem;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  border: 1px solid #fcc;
+.auth-form-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-top: var(--space-sm);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--border-subtle);
+  width: 100%;
 }
 
 .submit-button {
-  padding: 1rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  width: 100%;
+  min-height: var(--btn-height);
+  padding: 0 var(--space-lg);
+  background: var(--gradient-gold);
+  color: var(--wood-dark);
   border: none;
-  border-radius: 12px;
-  font-size: 1.1rem;
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 6px rgba(102, 126, 234, 0.3);
-}
-
-.submit-button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
 }
 
 .submit-button:disabled {
@@ -120,26 +95,21 @@
 }
 
 .back-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  text-align: center;
-  margin-top: 1.5rem;
-  padding: 1.2rem 2.5rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white !important;
+  min-height: var(--btn-height);
+  padding: 0 var(--space-lg);
+  background: transparent;
+  color: var(--ink-muted) !important;
   text-decoration: none;
-  border-radius: 12px;
-  font-size: 1.15rem;
+  border-radius: var(--radius-md);
   font-weight: 600;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 6px rgba(102, 126, 234, 0.3);
+  border: 2px solid var(--border-subtle);
 }
 
 .back-link:hover {
-  background: linear-gradient(135deg, #5568d3 0%, #6a1b9a 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
-  color: white !important;
+  border-color: var(--gold-accent);
+  color: var(--ink) !important;
 }
-
-

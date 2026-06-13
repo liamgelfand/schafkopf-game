@@ -47,23 +47,23 @@ class TestE2EGameFlow:
                 break
         
         if ace_not_in_hand:
-            assert game.make_bid(0, "Rufer", None, ace_not_in_hand) == True
+            assert game.make_bid(0, "Rufer", None, ace_not_in_hand)[0] == True
         
         # Test Wenz
         game.current_bidder_index = 1
-        assert game.make_bid(1, "Wenz") == True
+        assert game.make_bid(1, "Wenz")[0] == True
         
         # Test Suited Wenz
         game.current_bidder_index = 2
-        assert game.make_bid(2, "Wenz", Suit.EICHEL) == True
+        assert game.make_bid(2, "Wenz", Suit.EICHEL)[0] == True
         
         # Test Solo - should succeed (higher than Suited Wenz)
         game.current_bidder_index = 3
-        assert game.make_bid(3, "Solo", Suit.GRAS) == True  # Solo is higher than Suited Wenz
+        assert game.make_bid(3, "Solo", Suit.GRAS)[0] == True  # Solo is higher than Suited Wenz
         
         # But another Solo cannot override (same rank)
         game.current_bidder_index = 0
-        assert game.make_bid(0, "Solo", Suit.EICHEL) == False  # Same rank, can't override
+        assert game.make_bid(0, "Solo", Suit.EICHEL)[0] == False  # Same rank, can't override
     
     def test_complete_game_round(self):
         """Test a complete game round from bidding to all tricks"""
@@ -155,25 +155,25 @@ class TestE2EGameFlow:
             pytest.skip("Could not find an ace not in player's hand for testing")
         
         # Rufer (rank 1)
-        assert game.make_bid(0, "Rufer", None, ace_not_in_hand) == True
+        assert game.make_bid(0, "Rufer", None, ace_not_in_hand)[0] == True
         assert game.get_contract_rank("Rufer") == 1
         
         # Wenz (rank 2) can override Rufer
         game.current_bidder_index = 1
-        assert game.make_bid(1, "Wenz") == True
+        assert game.make_bid(1, "Wenz")[0] == True
         assert game.get_contract_rank("Wenz") == 2
         
         # Suited Wenz (rank 3) can override Wenz
         game.current_bidder_index = 2
-        assert game.make_bid(2, "Wenz", Suit.EICHEL) == True
+        assert game.make_bid(2, "Wenz", Suit.EICHEL)[0] == True
         assert game.get_contract_rank("Wenz", Suit.EICHEL, is_suited=True) == 3
         
         # Solo (rank 4) can override Suited Wenz
         game.current_bidder_index = 3
-        assert game.make_bid(3, "Solo", Suit.EICHEL) == True
+        assert game.make_bid(3, "Solo", Suit.EICHEL)[0] == True
         assert game.get_contract_rank("Solo", Suit.EICHEL) == 4
         
         # But another Solo cannot override (same rank)
         game.current_bidder_index = 0
-        assert game.make_bid(0, "Solo", Suit.GRAS) == False
+        assert game.make_bid(0, "Solo", Suit.GRAS)[0] == False
 
