@@ -686,8 +686,20 @@
   color: var(--ink);
 }
 
-.round-result-btn {
+.round-result-contract {
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: var(--space-sm);
+}
+
+.round-result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
   margin-top: var(--space-md);
+}
+
+.round-result-btn {
   padding: 0.6rem 1.5rem;
   background: var(--burgundy);
   color: var(--card-cream);
@@ -697,8 +709,22 @@
   cursor: pointer;
 }
 
-.round-result-btn:hover {
+.round-result-btn:hover:not(:disabled) {
   background: var(--burgundy-dark);
+}
+
+.round-result-btn-primary {
+  background: var(--gold-accent);
+  color: var(--wood-dark);
+}
+
+.round-result-btn-primary:hover:not(:disabled) {
+  background: var(--gold-light);
+}
+
+.round-result-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
 }
 
 

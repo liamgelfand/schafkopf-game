@@ -87,6 +87,12 @@ export class GameWebSocket {
     })
   }
 
+  playAgain() {
+    this.send({
+      type: 'play_again'
+    })
+  }
+
   disconnect() {
     if (this.ws) {
       this.ws.close()

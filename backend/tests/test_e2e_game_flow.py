@@ -104,34 +104,18 @@ class TestE2EGameFlow:
         # Store original hands
         original_hands = [player.hand.copy() for player in game.players]
         
-        # All 4 pass
+        # All 4 pass — triggers automatic reshuffle and new bidding round
         for i in range(4):
             game.current_bidder_index = i
             game.pass_bid(i)
-        
-        # Check that bidding is complete with no bid
-        assert game.bidding_complete == True
+
+        assert game.bidding_complete is False
+        assert game.bidding_phase is True
         assert game.highest_bid is None
-        
-        # Simulate reshuffle
-        game.deck.reset()
-        game.deck.shuffle()
-        hands = game.deck.deal(len(game.players))
-        for i, hand in enumerate(hands):
-            game.players[i].hand = hand
-        
-        # Reset bidding state
-        game.bidding_phase = True
-        game.bidding_complete = False
-        game.highest_bid = None
-        game.passes_in_a_row = 0
-        game.bids_made = 0
-        game.initial_bidder_index = (game.initial_bidder_index + 1) % len(game.players)
-        game.current_bidder_index = game.initial_bidder_index
-        
-        # Verify new bidding round can start
-        assert game.bidding_phase == True
-        assert game.current_bidder_index == 1  # Moved from 0 to 1
+        assert game.bids_made == 0
+        assert all(len(p.hand) == 8 for p in game.players)
+        # New round uses a random starting bidder
+        assert 0 <= game.current_bidder_index < len(game.players)
     
     def test_contract_hierarchy_enforcement(self):
         """Test that contract hierarchy is properly enforced"""

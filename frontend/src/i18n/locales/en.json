@@ -99,6 +99,11 @@
     "schneider": "Schneider!",
     "schwarz": "Schwarz!",
     "playerPoints": "{{name}}: {{points}} pts ({{tricks}} tricks)",
+    "declarer": "Declarer: {{name}}",
+    "partner": "Partner: {{name}}",
+    "partnerUnknown": "Partner: holder of the called Ace",
+    "playAgain": "Play Again",
+    "playAgainWaiting": "Waiting… {{count}}/{{total}} ready",
     "backToDashboard": "Back to Dashboard"
   },
   "lobby": {

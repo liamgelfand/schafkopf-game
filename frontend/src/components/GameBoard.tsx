@@ -5,6 +5,7 @@ import CardHand from './CardHand'
 import Card from './Card'
 import { Card as CardType, ContractType } from '../game/types'
 import { GameWebSocket } from '../game/websocket'
+import { formatContractLabel } from '../game/cardSort'
 import './GameBoard.css'
 
 interface GameState {
@@ -14,7 +15,10 @@ interface GameState {
   your_hand: CardType[]
   other_hands: (number | null)[]
   contract?: string
+  called_ace?: string
   trump_suit?: string
+  declarer_index?: number
+  partner_index?: number
   trick_number: number
   round_complete: boolean
   players: string[]
@@ -29,6 +33,9 @@ interface GameState {
   } | null
   passes_in_a_row?: number
   bidding_complete?: boolean
+  game_over?: boolean
+  play_again_count?: number
+  play_again_total?: number
 }
 
 function GameBoard() {
@@ -56,8 +63,17 @@ function GameBoard() {
     }
     game_points: number
     player_scores?: { name: string; points: number; tricks: number }[]
+    contract?: string
+    called_ace?: string
+    trump_suit?: string
+    declarer_name?: string
+    partner_name?: string
+    players?: string[]
     message?: string
   } | null>(null)
+  const [playAgainReady, setPlayAgainReady] = useState(false)
+  const [playAgainCount, setPlayAgainCount] = useState(0)
+  const [playAgainTotal, setPlayAgainTotal] = useState(4)
   const wsRef = useRef<GameWebSocket | null>(null)
   const userIdRef = useRef<string>('')
   const gameStateRef = useRef<GameState | null>(null)
@@ -135,9 +151,15 @@ function GameBoard() {
           your_hand: state.your_hand || [],
           other_hands: state.other_hands || [],
           contract: state.contract,
+          called_ace: state.called_ace,
           trump_suit: state.trump_suit,
+          declarer_index: state.declarer_index,
+          partner_index: state.partner_index,
           trick_number: state.trick_number || 0,
           round_complete: state.round_complete || false,
+          game_over: state.game_over || false,
+          play_again_count: state.play_again_count ?? 0,
+          play_again_total: state.play_again_total ?? 4,
           players: state.players || [],
           your_player_index: receivedPlayerIndex !== undefined && receivedPlayerIndex !== null 
             ? receivedPlayerIndex 
@@ -181,8 +203,33 @@ function GameBoard() {
           scores: message.scores,
           game_points: message.game_points,
           player_scores: message.player_scores,
+          contract: message.contract,
+          called_ace: message.called_ace,
+          trump_suit: message.trump_suit,
+          declarer_name: message.declarer_name,
+          partner_name: message.partner_name,
+          players: message.players,
           message: message.message,
         })
+        setPlayAgainReady(false)
+        setPlayAgainCount(0)
+        if (wsRef.current) {
+          wsRef.current.getState()
+        }
+        break
+
+      case 'play_again_update':
+        setPlayAgainCount(message.ready_count ?? 0)
+        setPlayAgainTotal(message.total ?? 4)
+        break
+
+      case 'new_round_started':
+        setRoundResult(null)
+        setPlayAgainReady(false)
+        setPlayAgainCount(0)
+        setSelectedContract('')
+        setSelectedTrump('')
+        setSelectedCalledAce('')
         if (wsRef.current) {
           wsRef.current.getState()
         }
@@ -268,6 +315,12 @@ function GameBoard() {
     wsRef.current.pass()
   }, [gameState])
 
+  const handlePlayAgain = useCallback(() => {
+    if (!wsRef.current || playAgainReady) return
+    wsRef.current.playAgain()
+    setPlayAgainReady(true)
+  }, [playAgainReady])
+
   const getContractRank = (contractType: string, trumpSuit?: string): number => {
     if (contractType === 'Rufer') return 1
     if (contractType === 'Wenz') return 2
@@ -332,6 +385,23 @@ function GameBoard() {
     !playerHand.some(c => c.suit === suit && c.rank === 'Ace')
   )
 
+  const suitLabels: Record<string, string> = {
+    eichel: t('game.suits.eichel'),
+    gras: t('game.suits.gras'),
+    herz: t('game.suits.herz'),
+    schellen: t('game.suits.schellen'),
+  }
+
+  const activeContractLabel = formatContractLabel(
+    gameState.contract || gameState.highest_bid?.contract_type,
+    gameState.called_ace || gameState.highest_bid?.called_ace,
+    gameState.trump_suit || gameState.highest_bid?.trump_suit,
+    suitLabels
+  )
+
+  const displayPlayAgainCount = Math.max(playAgainCount, gameState.play_again_count ?? 0)
+  const displayPlayAgainTotal = playAgainTotal || gameState.play_again_total || 4
+
   return (
     <div className="game-board">
       {bidError && (
@@ -348,8 +418,8 @@ function GameBoard() {
       )}
       <div className="game-header">
         <h2>{t('game.title')}</h2>
-        {gameState.contract && (
-          <div className="contract-display">{t('game.contract', { contract: gameState.contract })}</div>
+        {activeContractLabel && (
+          <div className="contract-display">{t('game.contract', { contract: activeContractLabel })}</div>
         )}
         {!isBiddingPhase && (
           <div className="trick-counter">{t('game.trick', { current: gameState.trick_number })}</div>
@@ -393,7 +463,12 @@ function GameBoard() {
               {gameState.highest_bid && (
                 <div className="highest-bid">
                   {t('game.highestBid', { 
-                    contract: `${gameState.highest_bid.contract_type}${gameState.highest_bid.trump_suit ? ` ${gameState.highest_bid.trump_suit}` : ''}`
+                    contract: formatContractLabel(
+                      gameState.highest_bid.contract_type,
+                      gameState.highest_bid.called_ace,
+                      gameState.highest_bid.trump_suit,
+                      suitLabels
+                    )
                   })}
                 </div>
               )}
@@ -528,9 +603,27 @@ function GameBoard() {
         <div className="round-result-overlay" role="dialog" aria-labelledby="round-result-title">
           <div className="round-result-panel">
             <h2 id="round-result-title">{t('game.roundComplete')}</h2>
+            {roundResult.contract && (
+              <p className="round-result-contract">
+                {formatContractLabel(
+                  roundResult.contract,
+                  roundResult.called_ace,
+                  roundResult.trump_suit,
+                  suitLabels
+                )}
+              </p>
+            )}
             <p className="round-result-outcome">
               {roundResult.scores.won ? t('game.declarerWon') : t('game.opponentsWon')}
             </p>
+            {roundResult.declarer_name && (
+              <p>{t('game.declarer', { name: roundResult.declarer_name })}</p>
+            )}
+            {roundResult.partner_name ? (
+              <p>{t('game.partner', { name: roundResult.partner_name })}</p>
+            ) : roundResult.contract === 'Rufer' ? (
+              <p>{t('game.partnerUnknown')}</p>
+            ) : null}
             <p>{t('game.teamPoints', { points: roundResult.scores.team_points })}</p>
             <p>{t('game.opponentPoints', { points: roundResult.scores.opponents_points })}</p>
             <p>{t('game.gamePoints', { points: roundResult.game_points })}</p>
@@ -545,9 +638,21 @@ function GameBoard() {
                 ))}
               </ul>
             )}
-            <button type="button" className="round-result-btn" onClick={() => navigate('/dashboard')}>
-              {t('game.backToDashboard')}
-            </button>
+            <div className="round-result-actions">
+              <button
+                type="button"
+                className="round-result-btn round-result-btn-primary"
+                onClick={handlePlayAgain}
+                disabled={playAgainReady}
+              >
+                {playAgainReady
+                  ? t('game.playAgainWaiting', { count: displayPlayAgainCount, total: displayPlayAgainTotal })
+                  : t('game.playAgain')}
+              </button>
+              <button type="button" className="round-result-btn" onClick={() => navigate('/dashboard')}>
+                {t('game.backToDashboard')}
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -86,6 +86,15 @@ def resolve_player_index(game: Game, user_id: str) -> Optional[int]:
     return None
 
 
+def get_called_ace_value(game: Game) -> Optional[str]:
+    if game.highest_bid and game.highest_bid.get("called_ace"):
+        return game.highest_bid["called_ace"]
+    contract = game.contract
+    if contract is not None and hasattr(contract, "called_ace_suit"):
+        return contract.called_ace_suit.value
+    return None
+
+
 async def notify_game_unavailable(game_id: str, reason: str):
     """Tell every connected client in this game that the session is over."""
     message = {
@@ -142,6 +151,8 @@ async def websocket_endpoint(websocket: WebSocket, game_id: str, user_id: str):
                 await handle_get_state(game_id, user_id)
             elif message["type"] == "leave_game":
                 await handle_leave_game(game_id, user_id)
+            elif message["type"] == "play_again":
+                await handle_play_again(game_id, user_id)
             else:
                 await manager.send_personal_message({
                     "type": "error",
@@ -163,6 +174,51 @@ async def websocket_endpoint(websocket: WebSocket, game_id: str, user_id: str):
 async def handle_leave_game(game_id: str, user_id: str):
     """Player voluntarily left — cancel the game for everyone."""
     await cancel_game(game_id, user_id)
+
+
+async def handle_play_again(game_id: str, user_id: str):
+    """Register a vote to play another round; start when all players are ready."""
+    if game_id not in manager.games:
+        await notify_game_unavailable(
+            game_id,
+            "Game session ended. Please return to the lobby.",
+        )
+        return
+
+    game = manager.games[game_id]
+    if not game.game_over and not game.is_round_complete():
+        await manager.send_personal_message({
+            "type": "error",
+            "message": "The round is not finished yet",
+            "recoverable": True,
+        }, user_id)
+        return
+
+    player_index = resolve_player_index(game, user_id)
+    if player_index is None:
+        await manager.send_personal_message({
+            "type": "error",
+            "message": "Could not determine your player position",
+            "recoverable": True,
+        }, user_id)
+        return
+
+    game.play_again_votes.add(player_index)
+    total = len(game.players)
+
+    await manager.broadcast_to_game({
+        "type": "play_again_update",
+        "ready_count": len(game.play_again_votes),
+        "total": total,
+    }, game_id)
+
+    if len(game.play_again_votes) >= total:
+        game.start_new_round()
+        await manager.broadcast_to_game({
+            "type": "new_round_started",
+            "starting_bidder": game.current_bidder_index,
+        }, game_id)
+        await broadcast_game_state(game_id)
 
 
 async def handle_player_left(game_id: str, user_id: str):
@@ -523,9 +579,15 @@ async def send_game_state_to_user(game_id: str, user_id: str, player_index: int 
         "your_hand": player_hand,
         "other_hands": other_hands,
         "contract": game.contract_type,
+        "called_ace": get_called_ace_value(game),
         "trump_suit": game.trump_suit.value if game.trump_suit else None,
+        "declarer_index": game.declarer_index,
+        "partner_index": game.partner_index,
         "trick_number": game.trick_number,
         "round_complete": game.is_round_complete(),
+        "game_over": game.game_over,
+        "play_again_count": len(game.play_again_votes),
+        "play_again_total": len(game.players),
         "players": player_names,
         "your_player_index": player_index,  # CRITICAL: Include this!
         "bidding_phase": game.bidding_phase and not game.bidding_complete,
@@ -569,8 +631,17 @@ async def handle_round_complete(game_id: str):
         "game_points": game_points,
         "player_scores": player_scores,
         "contract": game.contract_type,
+        "called_ace": get_called_ace_value(game),
+        "trump_suit": game.trump_suit.value if game.trump_suit else None,
         "declarer": game.declarer_index,
+        "declarer_name": game.players[game.declarer_index].name if game.declarer_index is not None else None,
         "partner": game.partner_index,
+        "partner_name": (
+            game.players[game.partner_index].name
+            if game.partner_index is not None
+            else None
+        ),
+        "players": [p.name for p in game.players],
         "message": f"Round complete! {'Declarer team won!' if declarer_won else 'Opponents won!'}",
     }
 

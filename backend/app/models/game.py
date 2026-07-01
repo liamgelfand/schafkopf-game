@@ -32,6 +32,7 @@ class Game:
         self.bidding_complete: bool = False
         self.bids_made: int = 0
         self.passed_since_bid: set = set()
+        self.play_again_votes: set = set()
     
     def add_player(self, name: str, is_ai: bool = False):
         """Add a player to the game"""
@@ -298,6 +299,7 @@ class Game:
         self.passes_in_a_row = 0
         self.passed_since_bid = set()
         self.bids_made = 0
+        self.play_again_votes = set()
         self.bidding_phase = True
         self.bidding_complete = False
 
@@ -310,6 +312,14 @@ class Game:
         self.current_bidder_index = random.randint(0, len(self.players) - 1)
         self.initial_bidder_index = self.current_bidder_index
         self.current_player_index = self.current_bidder_index
+        self.game_over = False
+        self.play_again_votes = set()
+
+    def start_new_round(self):
+        """Deal a fresh round after the previous one finished."""
+        self.reshuffle_and_restart_bidding()
+        self.game_over = False
+        self.play_again_votes = set()
     
     def end_bidding_phase(self):
         """End the bidding phase and set the contract"""
