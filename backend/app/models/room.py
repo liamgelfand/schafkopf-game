@@ -65,6 +65,23 @@ class GameRoom:
         self.status = "in_progress"
         
         return self.game
+
+    def start_practice_game(self, human_username: str):
+        """Start a practice game: 1 human + 3 AI bots."""
+        import random
+
+        self.game = Game(self.room_id)
+        self.game.is_practice = True
+        self.game.add_player(human_username, is_ai=False)
+        for i in range(1, 4):
+            self.game.add_player(f"Bot {i}", is_ai=True)
+        self.game.deal_cards()
+        starting = random.randint(0, 3)
+        self.game.current_bidder_index = starting
+        self.game.initial_bidder_index = starting
+        self.game.current_player_index = starting
+        self.status = "in_progress"
+        return self.game
     
     def to_dict(self):
         """Convert room to dictionary for API responses"""

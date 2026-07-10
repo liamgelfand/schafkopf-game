@@ -14,11 +14,40 @@ function Profile() {
   const { t } = useTranslation()
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
+  const [preferences, setPreferences] = useState({
+    card_sort: 'trump',
+    auto_sort_cards: true,
+  })
   const navigate = useNavigate()
 
   useEffect(() => {
     loadProfile()
+    try {
+      const saved = localStorage.getItem('userPreferences')
+      if (saved) {
+        const prefs = JSON.parse(saved)
+        setPreferences({
+          card_sort: prefs.card_sort || 'trump',
+          auto_sort_cards: prefs.auto_sort_cards !== false,
+        })
+      }
+    } catch {
+      // ignore
+    }
   }, [])
+
+  const updatePreference = (key: string, value: string | boolean) => {
+    const newPrefs = { ...preferences, [key]: value }
+    setPreferences(newPrefs)
+    try {
+      const existing = JSON.parse(localStorage.getItem('userPreferences') || '{}')
+      const merged = { ...existing, ...newPrefs }
+      localStorage.setItem('userPreferences', JSON.stringify(merged))
+      window.dispatchEvent(new Event('storage'))
+    } catch {
+      localStorage.setItem('userPreferences', JSON.stringify(newPrefs))
+    }
+  }
 
   const loadProfile = async () => {
     const token = localStorage.getItem('token')
@@ -122,7 +151,10 @@ function Profile() {
             <div className="settings-list">
               <div className="setting-item">
                 <label>{t('profile.cardSortPreference')}</label>
-                <select defaultValue="trump">
+                <select
+                  value={preferences.card_sort}
+                  onChange={(e) => updatePreference('card_sort', e.target.value)}
+                >
                   <option value="suit">{t('settings.bySuit')}</option>
                   <option value="rank">{t('settings.byRank')}</option>
                   <option value="trump">{t('settings.trumpsFirst')}</option>
@@ -130,7 +162,11 @@ function Profile() {
               </div>
               <div className="setting-item">
                 <label>{t('profile.autoSortCards')}</label>
-                <input type="checkbox" defaultChecked />
+                <input
+                  type="checkbox"
+                  checked={preferences.auto_sort_cards}
+                  onChange={(e) => updatePreference('auto_sort_cards', e.target.checked)}
+                />
               </div>
             </div>
           </section>

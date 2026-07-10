@@ -114,6 +114,15 @@ export async function startGame(roomId: string): Promise<any> {
   return response.json()
 }
 
+export async function startPracticeGame(): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/rooms/practice`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+  })
+  if (!response.ok) throw new Error('Failed to start practice game')
+  return response.json()
+}
+
 export async function getRoom(roomId: string): Promise<any> {
   const response = await fetch(`${API_BASE_URL}/rooms/${roomId}`, {
     headers: getAuthHeaders(),

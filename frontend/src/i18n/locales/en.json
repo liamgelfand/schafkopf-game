@@ -69,6 +69,7 @@
     "contracts": {
       "rufer": "Rufer",
       "wenz": "Wenz",
+      "suitedWenz": "Suited Wenz",
       "solo": "Solo"
     },
     "suits": {
@@ -104,7 +105,17 @@
     "partnerUnknown": "Partner: holder of the called Ace",
     "playAgain": "Play Again",
     "playAgainWaiting": "Waiting… {{count}}/{{total}} ready",
-    "backToDashboard": "Back to Dashboard"
+    "backToDashboard": "Back to Dashboard",
+    "partnerRevealed": "Partner revealed: {{name}} (called {{ace}} Ace)",
+    "partnerHidden": "Partner hidden until Ace is played",
+    "roleDeclarer": "You are declarer",
+    "rolePartner": "You are partner",
+    "roleOpponent": "You are opponent",
+    "roleUnknown": "Partner unknown",
+    "liveScore": "Running points",
+    "you": "You",
+    "pointsOf120": "{{points}} / 120",
+    "trickWonBy": "{{name}} won the trick"
   },
   "lobby": {
     "title": "Game Lobby",
@@ -131,6 +142,7 @@
     "title": "Home",
     "quickStart": "Quick Start",
     "createNewGame": "Create New Game",
+    "practiceVsBots": "Practice vs Bots",
     "browseAllGames": "Browse All Games",
     "activeLobbies": "Active Lobbies",
     "noActiveLobbies": "No active lobbies. Create a game to get started!",

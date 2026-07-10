@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import SettingsSidebar from '../components/SettingsSidebar'
-import { listRooms, createRoom } from '../game/api'
+import { listRooms, createRoom, startPracticeGame } from '../game/api'
 import './Dashboard.css'
 
 interface GameRoom {
@@ -38,6 +38,19 @@ function Dashboard() {
       setRooms(data.rooms || [])
     } catch (err) {
       console.error('Failed to load rooms:', err)
+    }
+  }
+
+  const handlePractice = async () => {
+    setLoading(true)
+    try {
+      const room = await startPracticeGame()
+      navigate(`/game?room=${room.id}`, { replace: true })
+    } catch (err: any) {
+      console.error('Failed to start practice:', err)
+      alert(err.message || t('errors.failedToCreateRoom'))
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -101,6 +114,13 @@ function Dashboard() {
                 disabled={loading}
               >
                 {loading ? t('common.creating') : t('lobby.createPrivateRoom')}
+              </button>
+              <button
+                className="primary-button"
+                onClick={handlePractice}
+                disabled={loading}
+              >
+                {loading ? t('common.creating') : t('dashboard.practiceVsBots')}
               </button>
               <Link to="/lobby" className="secondary-button">
                 {t('dashboard.browseAllGames')}

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, Boolean, ForeignKey, Text
+from sqlalchemy import Column, Integer, String, Float, DateTime, Boolean, ForeignKey, Text, UniqueConstraint
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
 from datetime import datetime
@@ -22,11 +22,14 @@ class User(Base):
     stats = relationship("PlayerStats", back_populates="user", uselist=False)
 
 class GameRecord(Base):
-    """Database model for game records"""
+    """Database model for game records — one row per player per round"""
     __tablename__ = "games"
+    __table_args__ = (
+        UniqueConstraint("game_id", "user_id", name="uq_game_user"),
+    )
     
     id = Column(Integer, primary_key=True, index=True)
-    game_id = Column(String, unique=True, index=True)
+    game_id = Column(String, index=True, nullable=False)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     contract_type = Column(String)
     declarer_index = Column(Integer)

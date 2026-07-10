@@ -69,6 +69,7 @@
     "contracts": {
       "rufer": "Rufer",
       "wenz": "Wenz",
+      "suitedWenz": "Farbwenz",
       "solo": "Solo"
     },
     "suits": {
@@ -87,7 +88,20 @@
     "selectTrump": "Trumpffarbe wählen",
     "selectCalledAce": "Gerufenes Ass wählen",
     "playerLeft": "Spieler \"{{name}}\" hat das Spiel verlassen.",
-    "reshuffled": "Karten neu gemischt — Bieten beginnt erneut."
+    "reshuffled": "Karten neu gemischt — Bieten beginnt erneut.",
+    "playAgain": "Nochmal spielen",
+    "playAgainWaiting": "Warten… {{count}}/{{total}} bereit",
+    "backToDashboard": "Zurück zum Dashboard",
+    "partnerRevealed": "Partner enthüllt: {{name}} (gerufen: {{ace}}-Ass)",
+    "partnerHidden": "Partner verborgen bis das Ass gespielt wird",
+    "roleDeclarer": "Du bist Spieler",
+    "rolePartner": "Du bist Partner",
+    "roleOpponent": "Du bist Gegner",
+    "roleUnknown": "Partner unbekannt",
+    "liveScore": "Laufende Punkte",
+    "you": "Du",
+    "pointsOf120": "{{points}} / 120",
+    "trickWonBy": "{{name}} hat den Stich gewonnen"
   },
   "lobby": {
     "title": "Spiel-Lobby",
@@ -114,6 +128,7 @@
     "title": "Startseite",
     "quickStart": "Schnellstart",
     "createNewGame": "Neues Spiel erstellen",
+    "practiceVsBots": "Üben gegen Bots",
     "browseAllGames": "Alle Spiele durchsuchen",
     "activeLobbies": "Aktive Lobbys",
     "noActiveLobbies": "Keine aktiven Lobbys. Erstellen Sie ein Spiel, um zu beginnen!",

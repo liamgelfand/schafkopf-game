@@ -37,29 +37,11 @@ class ConnectionManager:
             resolve_player_index(self.games[game_id], user_id)
     
     def disconnect(self, user_id: str):
-        """Handle user disconnection and cleanup"""
+        """Drop the socket but keep seat mappings so the player can reconnect."""
         if user_id in self.active_connections:
             del self.active_connections[user_id]
-        
-        game_id = self.user_to_game.get(user_id)
-        if game_id:
-            # Remove from game players list
-            if game_id in self.game_players:
-                if user_id in self.game_players[game_id]:
-                    self.game_players[game_id].remove(user_id)
-            
-            # Clean up player index mapping
-            if user_id in self.user_to_player_index:
-                del self.user_to_player_index[user_id]
-            
-            # If game exists and has no active connections, mark for cleanup
-            if game_id in self.games:
-                active_count = len([uid for uid in self.game_players.get(game_id, []) if uid in self.active_connections])
-                if active_count == 0:
-                    print(f"No active connections for game {game_id}, marking for cleanup")
-        
-        if user_id in self.user_to_game:
-            del self.user_to_game[user_id]
+        # Keep user_to_game / user_to_player_index / game_players for reconnect.
+        # Explicit leave_game / cancel_game clears those.
     
     async def send_personal_message(self, message: dict, user_id: str):
         if user_id in self.active_connections:
@@ -204,6 +186,13 @@ async def handle_play_again(game_id: str, user_id: str):
         return
 
     game.play_again_votes.add(player_index)
+
+    # Practice: AI bots auto-vote play again
+    if game.is_practice:
+        for i, p in enumerate(game.players):
+            if p.is_ai:
+                game.play_again_votes.add(i)
+
     total = len(game.players)
 
     await manager.broadcast_to_game({
@@ -219,12 +208,13 @@ async def handle_play_again(game_id: str, user_id: str):
             "starting_bidder": game.current_bidder_index,
         }, game_id)
         await broadcast_game_state(game_id)
+        await process_ai_turns(game_id)
 
 
 async def handle_player_left(game_id: str, user_id: str):
-    """Handle unexpected disconnect the same as an explicit leave."""
-    if game_id in manager.games:
-        await cancel_game(game_id, user_id)
+    """On unexpected disconnect, keep the game so the player can reconnect."""
+    print(f"Player {user_id} disconnected from {game_id} (game kept for reconnect)")
+    # Do not cancel — explicit leave_game cancels; WS reconnect restores state.
 
 
 async def cancel_game(game_id: str, leaving_user_id: str):
@@ -322,7 +312,9 @@ async def handle_play_card(game_id: str, user_id: str, message: dict):
             await manager.broadcast_to_game({
                 "type": "trick_complete",
                 "winner": winner,
-                "trick": [{"suit": c.suit.value, "rank": c.rank.value, "value": c.value} for c in game.all_tricks[-1]]
+                "winner_name": game.players[winner].name,
+                "trick": [{"suit": c.suit.value, "rank": c.rank.value, "value": c.value} for c in game.all_tricks[-1]],
+                "player_points": game.running_points(),
             }, game_id)
             
             # Check if round is complete (all 8 tricks played)
@@ -331,6 +323,7 @@ async def handle_play_card(game_id: str, user_id: str, message: dict):
         
         # Broadcast updated game state
         await broadcast_game_state(game_id)
+        await process_ai_turns(game_id)
     else:
         print(
             f"Invalid card play: user={user_id} player_index={player_index} "
@@ -383,6 +376,7 @@ async def handle_pass(game_id: str, user_id: str, message: dict):
                 }, game_id)
             
             await broadcast_game_state(game_id)
+            await process_ai_turns(game_id)
         else:
             await manager.send_personal_message({
                 "type": "error",
@@ -464,6 +458,7 @@ async def handle_select_contract(game_id: str, user_id: str, message: dict):
                 "called_ace": called_ace
             }, game_id)
             await broadcast_game_state(game_id)
+            await process_ai_turns(game_id)
         else:
             await manager.send_personal_message({
                 "type": "error",
@@ -492,6 +487,9 @@ async def handle_get_state(game_id: str, user_id: str):
         return
     
     await send_game_state_to_user(game_id, user_id)
+    # Practice: if bots should act first, kick them off after human connects
+    if game_id in manager.games and manager.games[game_id].is_practice:
+        await process_ai_turns(game_id)
 
 async def broadcast_game_state(game_id: str):
     """Broadcast game state to all players in the game"""
@@ -582,19 +580,32 @@ async def send_game_state_to_user(game_id: str, user_id: str, player_index: int 
         "called_ace": get_called_ace_value(game),
         "trump_suit": game.trump_suit.value if game.trump_suit else None,
         "declarer_index": game.declarer_index,
-        "partner_index": game.partner_index,
+        # Partner is never announced — players infer it from who plays the called Ace
         "trick_number": game.trick_number,
+        "last_trick_winner": game.last_trick_winner,
+        "player_points": game.running_points(),
+        "trick_history": [
+            {
+                "winner": game.trick_winners[i] if i < len(game.trick_winners) else None,
+                "cards": [
+                    {"suit": c.suit.value, "rank": c.rank.value, "value": c.value}
+                    for c in trick
+                ],
+            }
+            for i, trick in enumerate(game.all_tricks)
+        ],
         "round_complete": game.is_round_complete(),
         "game_over": game.game_over,
         "play_again_count": len(game.play_again_votes),
         "play_again_total": len(game.players),
         "players": player_names,
-        "your_player_index": player_index,  # CRITICAL: Include this!
+        "your_player_index": player_index,
+        "is_practice": game.is_practice,
         "bidding_phase": game.bidding_phase and not game.bidding_complete,
         "bidding_complete": game.bidding_complete,
         "current_bidder": game.current_bidder_index if game.bidding_phase else None,
         "highest_bid": game.highest_bid,
-        "passes_in_a_row": game.passes_in_a_row
+        "passes_in_a_row": game.passes_in_a_row,
     }
     
     await manager.send_personal_message({
@@ -635,12 +646,6 @@ async def handle_round_complete(game_id: str):
         "trump_suit": game.trump_suit.value if game.trump_suit else None,
         "declarer": game.declarer_index,
         "declarer_name": game.players[game.declarer_index].name if game.declarer_index is not None else None,
-        "partner": game.partner_index,
-        "partner_name": (
-            game.players[game.partner_index].name
-            if game.partner_index is not None
-            else None
-        ),
         "players": [p.name for p in game.players],
         "message": f"Round complete! {'Declarer team won!' if declarer_won else 'Opponents won!'}",
     }
@@ -660,13 +665,14 @@ async def handle_round_complete(game_id: str):
             }
 
             if game.contract_type == "Rufer" and game.partner_index is not None:
-                winning_team = [game.declarer_index, game.partner_index]
+                declarer_team = [game.declarer_index, game.partner_index]
             else:
-                winning_team = [game.declarer_index]
+                declarer_team = [game.declarer_index]
 
             for player_index, username in enumerate(usernames):
                 user_id = user_id_map.get(username)
                 if not user_id:
+                    # AI / practice bots have no DB user
                     print(f"Warning: Could not find user_id for username {username}")
                     continue
                 user = db.query(User).filter(User.id == user_id).first()
@@ -674,11 +680,19 @@ async def handle_round_complete(game_id: str):
                     print(f"Warning: User {user_id} not found in database")
                     continue
 
-                player_won = player_index in winning_team and declarer_won
-                player_game_points = game_points if player_index in winning_team else -game_points
+                on_declarer_team = player_index in declarer_team
+                # Player wins if their team won the round
+                player_won = (on_declarer_team and declarer_won) or (
+                    not on_declarer_team and not declarer_won
+                )
+                # Points from this player's perspective
+                if on_declarer_team:
+                    player_game_points = game_points if declarer_won else -abs(game_points)
+                else:
+                    player_game_points = abs(game_points) if not declarer_won else -abs(game_points)
 
                 game_record = GameRecord(
-                    game_id=game_id,
+                    game_id=f"{game_id}:{user_id}",
                     user_id=user_id,
                     contract_type=game.contract_type,
                     declarer_index=game.declarer_index,
@@ -701,11 +715,13 @@ async def handle_round_complete(game_id: str):
                 stats.games_played += 1
                 if player_won:
                     stats.games_won += 1
-                stats.total_points += abs(game_points) if player_won else 0
-                if round_score["schneider"] and player_won:
-                    stats.schneider_count += 1
-                if round_score["schwarz"] and player_won:
-                    stats.schwarz_count += 1
+                    stats.total_points += abs(player_game_points)
+                    if round_score["schneider"]:
+                        stats.schneider_count += 1
+                    if round_score["schwarz"]:
+                        stats.schwarz_count += 1
+                else:
+                    stats.total_points -= abs(player_game_points)
                 stats.last_played = datetime.utcnow()
                 stats.updated_at = datetime.utcnow()
 
@@ -721,3 +737,114 @@ async def handle_round_complete(game_id: str):
         print(f"Warning: No room found for game {game_id}; skipping DB save but broadcasting scores")
 
     await manager.broadcast_to_game(payload, game_id)
+
+
+async def process_ai_turns(game_id: str):
+    """Advance AI bidding/play until a human must act or the round ends."""
+    if game_id not in manager.games:
+        return
+
+    game = manager.games[game_id]
+    if game.game_over or game._ai_busy:
+        return
+    game._ai_busy = True
+    try:
+        await _process_ai_turns_inner(game_id)
+    finally:
+        if game_id in manager.games:
+            manager.games[game_id]._ai_busy = False
+
+
+async def _process_ai_turns_inner(game_id: str):
+    import asyncio
+    from app.game_logic.ai import (
+        ai_choose_card,
+        ai_choose_contract,
+        ai_choose_called_ace,
+        ai_choose_trump_suit,
+        ai_available_contracts,
+    )
+
+    game = manager.games[game_id]
+
+    for _ in range(64):
+        if game.game_over or game.is_round_complete():
+            return
+
+        if game.bidding_phase and not game.bidding_complete:
+            ai_index = game.current_bidder_index
+            bidder = game.players[ai_index]
+            if not bidder.is_ai:
+                return
+
+            await asyncio.sleep(0.35)
+            options = ai_available_contracts(game)
+            choice = ai_choose_contract(bidder, options)
+            if choice is None:
+                game.pass_bid(ai_index)
+                await manager.broadcast_to_game({
+                    "type": "bid_passed",
+                    "player_index": ai_index,
+                    "passes_in_a_row": game.passes_in_a_row,
+                    "bidding_complete": game.bidding_complete,
+                    "reshuffled": game.bidding_phase and not game.bidding_complete and game.bids_made == 0,
+                }, game_id)
+                if game.bidding_complete:
+                    await manager.broadcast_to_game({
+                        "type": "bidding_complete",
+                        "contract": game.contract_type,
+                        "declarer": game.declarer_index,
+                    }, game_id)
+            else:
+                trump = ai_choose_trump_suit(bidder) if choice == "Solo" else None
+                called = ai_choose_called_ace(bidder) if choice == "Rufer" else None
+                if choice == "Rufer" and called is None:
+                    game.pass_bid(ai_index)
+                else:
+                    ok, _ = game.make_bid(ai_index, choice, trump, called)
+                    if not ok:
+                        game.pass_bid(ai_index)
+                    else:
+                        await manager.broadcast_to_game({
+                            "type": "bid_made",
+                            "player_index": ai_index,
+                            "contract": choice,
+                            "trump_suit": trump.value if trump else None,
+                            "called_ace": called.value if called else None,
+                        }, game_id)
+            await broadcast_game_state(game_id)
+            continue
+
+        if not game.bidding_complete or not game.contract_type:
+            return
+
+        ai_index = game.current_player_index
+        current = game.players[ai_index]
+        if not current.is_ai:
+            return
+
+        await asyncio.sleep(0.4)
+        led_card = game.current_trick[0] if game.current_trick else None
+        card = ai_choose_card(current, led_card, game.contract_type, game.trump_suit)
+        if card is None:
+            return
+
+        play_ok, _ = game.play_card(ai_index, card)
+        if not play_ok:
+            return
+
+        if len(game.current_trick) == 4:
+            winner = game.complete_trick()
+            await manager.broadcast_to_game({
+                "type": "trick_complete",
+                "winner": winner,
+                "winner_name": game.players[winner].name,
+                "trick": [{"suit": c.suit.value, "rank": c.rank.value, "value": c.value} for c in game.all_tricks[-1]],
+                "player_points": game.running_points(),
+            }, game_id)
+            if game.is_round_complete():
+                await handle_round_complete(game_id)
+                await broadcast_game_state(game_id)
+                return
+
+        await broadcast_game_state(game_id)

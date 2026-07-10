@@ -338,3 +338,27 @@ async def join_by_code(
         raise HTTPException(status_code=400, detail="Cannot join room (room is full)")
     
     return room.to_dict()
+
+
+@router.post("/practice")
+async def start_practice(
+    current_user: User = Depends(get_current_active_user),
+):
+    """Start a practice game vs 3 AI bots."""
+    room_id = str(uuid.uuid4())
+    room = GameRoom(room_id, current_user.id, current_user.username, is_private=True)
+    room.add_player(current_user.id, current_user.username)
+    rooms[room_id] = room
+
+    game = room.start_practice_game(current_user.username)
+    manager.games[room_id] = game
+    manager.game_rooms[room_id] = room
+    manager.set_player_mapping(room_id, [current_user.username])
+    manager.game_players[room_id] = [current_user.username]
+
+    return {
+        **room.to_dict(),
+        "practice": True,
+        "starting_bidder": game.current_bidder_index,
+        "players": [p.name for p in game.players],
+    }

@@ -18,10 +18,14 @@ class Game:
         self.contract_type: Optional[str] = None
         self.declarer_index: Optional[int] = None
         self.partner_index: Optional[int] = None
+        self.partner_revealed: bool = False  # Rufer: hidden until called Ace is played
+        self.called_ace_suit: Optional[Suit] = None
         self.trump_suit: Optional[Suit] = None
         self.round_number: int = 0
         self.trick_number: int = 0
         self.all_tricks: List[List[Card]] = []
+        self.trick_winners: List[int] = []
+        self.last_trick_winner: Optional[int] = None
         self.game_over: bool = False
         # Bidding phase state
         self.bidding_phase: bool = True
@@ -33,6 +37,8 @@ class Game:
         self.bids_made: int = 0
         self.passed_since_bid: set = set()
         self.play_again_votes: set = set()
+        self.is_practice: bool = False
+        self._ai_busy: bool = False
     
     def add_player(self, name: str, is_ai: bool = False):
         """Add a player to the game"""
@@ -69,18 +75,27 @@ class Game:
         self.declarer_index = declarer_index
         self.contract_type = contract_type
         
+        self.partner_index = None
+        self.partner_revealed = False
+        self.called_ace_suit = None
+
         if contract_type == "Rufer":
             if called_ace_suit is None:
                 raise ValueError("Rufer contract requires called_ace_suit")
             self.contract = RuferContract(declarer_index, called_ace_suit)
+            self.called_ace_suit = called_ace_suit
             self.partner_index = self.contract.find_partner(self.players)
+            # Partner stays hidden until the called Ace is played
+            self.partner_revealed = False
         elif contract_type == "Wenz":
             self.contract = WenzContract(declarer_index)
+            self.partner_revealed = True  # no partner
         elif contract_type == "Solo":
             if trump_suit is None:
                 raise ValueError("Solo contract requires trump_suit")
             self.contract = SoloContract(declarer_index, trump_suit)
             self.trump_suit = trump_suit
+            self.partner_revealed = True  # no partner
         else:
             raise ValueError(f"Unknown contract type: {contract_type}")
     
@@ -119,6 +134,18 @@ class Game:
 
         self.current_trick.append(card)
 
+        # Rufer: reveal partner when the called Ace hits the table
+        if (
+            self.contract_type == "Rufer"
+            and not self.partner_revealed
+            and self.called_ace_suit is not None
+            and card.rank == Rank.ACE
+            and card.suit == self.called_ace_suit
+        ):
+            self.partner_revealed = True
+            if self.partner_index is None:
+                self.partner_index = player_index
+
         if len(self.current_trick) < 4:
             self.current_player_index = (self.current_player_index + 1) % len(self.players)
 
@@ -149,6 +176,8 @@ class Game:
         # Add trick to winner's collection
         self.players[winning_player].add_trick(self.current_trick.copy())
         self.all_tricks.append(self.current_trick.copy())
+        self.trick_winners.append(winning_player)
+        self.last_trick_winner = winning_player
         
         # Set next player
         self.current_player_index = winning_player
@@ -156,6 +185,17 @@ class Game:
         self.trick_number += 1
         
         return winning_player
+
+    def get_public_partner_index(self) -> Optional[int]:
+        """Partner index only when revealed (or round over)."""
+        if self.game_over or self.is_round_complete():
+            return self.partner_index
+        if self.partner_revealed:
+            return self.partner_index
+        return None
+
+    def running_points(self) -> List[int]:
+        return [p.points for p in self.players]
     
     def is_round_complete(self) -> bool:
         """Check if the current round is complete (all 8 tricks played)"""
@@ -290,10 +330,14 @@ class Game:
         self.current_trick = []
         self.trick_number = 0
         self.all_tricks = []
+        self.trick_winners = []
+        self.last_trick_winner = None
         self.contract = None
         self.contract_type = None
         self.declarer_index = None
         self.partner_index = None
+        self.partner_revealed = False
+        self.called_ace_suit = None
         self.trump_suit = None
         self.highest_bid = None
         self.passes_in_a_row = 0

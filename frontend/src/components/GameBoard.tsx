@@ -18,7 +18,10 @@ interface GameState {
   called_ace?: string
   trump_suit?: string
   declarer_index?: number
-  partner_index?: number
+  last_trick_winner?: number | null
+  player_points?: number[]
+  trick_history?: { winner: number | null; cards: CardType[] }[]
+  is_practice?: boolean
   trick_number: number
   round_complete: boolean
   players: string[]
@@ -67,13 +70,33 @@ function GameBoard() {
     called_ace?: string
     trump_suit?: string
     declarer_name?: string
-    partner_name?: string
     players?: string[]
     message?: string
   } | null>(null)
   const [playAgainReady, setPlayAgainReady] = useState(false)
   const [playAgainCount, setPlayAgainCount] = useState(0)
   const [playAgainTotal, setPlayAgainTotal] = useState(4)
+  const [lastTrickWinner, setLastTrickWinner] = useState<number | null>(null)
+  const [trickWinnerName, setTrickWinnerName] = useState('')
+  const [livePoints, setLivePoints] = useState<number[]>([])
+  const [autoSortCards, setAutoSortCards] = useState(true)
+
+  useEffect(() => {
+    const loadSortPref = () => {
+      try {
+        const saved = localStorage.getItem('userPreferences')
+        if (saved) {
+          const prefs = JSON.parse(saved)
+          setAutoSortCards(prefs.auto_sort_cards !== false)
+        }
+      } catch {
+        // ignore
+      }
+    }
+    loadSortPref()
+    window.addEventListener('storage', loadSortPref)
+    return () => window.removeEventListener('storage', loadSortPref)
+  }, [])
   const wsRef = useRef<GameWebSocket | null>(null)
   const userIdRef = useRef<string>('')
   const gameStateRef = useRef<GameState | null>(null)
@@ -154,7 +177,10 @@ function GameBoard() {
           called_ace: state.called_ace,
           trump_suit: state.trump_suit,
           declarer_index: state.declarer_index,
-          partner_index: state.partner_index,
+          last_trick_winner: state.last_trick_winner ?? null,
+          player_points: state.player_points || [],
+          trick_history: state.trick_history || [],
+          is_practice: state.is_practice || false,
           trick_number: state.trick_number || 0,
           round_complete: state.round_complete || false,
           game_over: state.game_over || false,
@@ -170,6 +196,12 @@ function GameBoard() {
           passes_in_a_row: state.passes_in_a_row || 0,
           bidding_complete: state.bidding_complete || false,
         }))
+        if (state.player_points) {
+          setLivePoints(state.player_points)
+        }
+        if (state.last_trick_winner !== undefined && state.last_trick_winner !== null) {
+          setLastTrickWinner(state.last_trick_winner)
+        }
         setPlayError('')
         break
 
@@ -193,6 +225,14 @@ function GameBoard() {
         break
 
       case 'trick_complete':
+        setLastTrickWinner(message.winner)
+        setTrickWinnerName(message.winner_name || '')
+        if (message.player_points) {
+          setLivePoints(message.player_points)
+        }
+        setTimeout(() => {
+          setTrickWinnerName('')
+        }, 2500)
         if (wsRef.current) {
           wsRef.current.getState()
         }
@@ -207,7 +247,6 @@ function GameBoard() {
           called_ace: message.called_ace,
           trump_suit: message.trump_suit,
           declarer_name: message.declarer_name,
-          partner_name: message.partner_name,
           players: message.players,
           message: message.message,
         })
@@ -323,13 +362,11 @@ function GameBoard() {
 
   const getContractRank = (contractType: string, trumpSuit?: string): number => {
     if (contractType === 'Rufer') return 1
-    if (contractType === 'Wenz') return 2
-    if (contractType === 'Solo') {
-      if (trumpSuit === 'Eichel') return 3
-      if (trumpSuit === 'Gras') return 4
-      if (trumpSuit === 'Herz') return 5
-      if (trumpSuit === 'Schellen') return 6
+    if (contractType === 'Wenz') {
+      // Suited Wenz outranks plain Wenz (matches backend)
+      return trumpSuit ? 3 : 2
     }
+    if (contractType === 'Solo') return 4
     return 0
   }
 
@@ -399,6 +436,15 @@ function GameBoard() {
     suitLabels
   )
 
+  const yourRole = (() => {
+    if (!gameState.contract || gameState.declarer_index === undefined || gameState.declarer_index === null) {
+      return ''
+    }
+    if (yourPlayerIndex === gameState.declarer_index) return t('game.roleDeclarer')
+    return ''
+  })()
+
+  const points = livePoints.length === 4 ? livePoints : (gameState.player_points || [0, 0, 0, 0])
   const displayPlayAgainCount = Math.max(playAgainCount, gameState.play_again_count ?? 0)
   const displayPlayAgainTotal = playAgainTotal || gameState.play_again_total || 4
 
@@ -419,12 +465,44 @@ function GameBoard() {
       <div className="game-header">
         <h2>{t('game.title')}</h2>
         {activeContractLabel && (
-          <div className="contract-display">{t('game.contract', { contract: activeContractLabel })}</div>
+          <div className="contract-display">
+            {t('game.contract', { contract: activeContractLabel })}
+            {gameState.declarer_index !== undefined && gameState.declarer_index !== null && (
+              <span className="contract-declarer">
+                {' · '}
+                {t('game.declarer', { name: playerNames[gameState.declarer_index] })}
+              </span>
+            )}
+            {yourRole && <span className="contract-role"> · {yourRole}</span>}
+          </div>
         )}
         {!isBiddingPhase && (
           <div className="trick-counter">{t('game.trick', { current: gameState.trick_number })}</div>
         )}
       </div>
+
+      {!isBiddingPhase && gameState.bidding_complete && (
+        <div className="live-scoreboard" aria-label={t('game.liveScore')}>
+          {playerNames.map((name, idx) => (
+            <div
+              key={`${name}-${idx}`}
+              className={`live-score-seat ${idx === lastTrickWinner ? 'last-winner' : ''} ${idx === yourPlayerIndex ? 'you' : ''}`}
+            >
+              <span className="live-score-name">{idx === yourPlayerIndex ? t('game.you') : name}</span>
+              <span className="live-score-pts">{points[idx] ?? 0}</span>
+            </div>
+          ))}
+          <div className="live-score-total">
+            {t('game.pointsOf120', { points: points.reduce((a, b) => a + (b || 0), 0) })}
+          </div>
+        </div>
+      )}
+
+      {trickWinnerName && (
+        <div className="trick-winner-banner" role="status">
+          {t('game.trickWonBy', { name: trickWinnerName })}
+        </div>
+      )}
 
       <div className="game-table">
         {/* Top Player - index 2 relative to you (index 0) */}
@@ -505,7 +583,7 @@ function GameBoard() {
             disabled={true}
             selectedCard={null}
             sortable={true}
-            autoSort={true}
+            autoSort={autoSortCards}
             contractType={gameState.contract}
             trumpSuit={gameState.trump_suit || gameState.highest_bid?.trump_suit}
           />
@@ -524,12 +602,31 @@ function GameBoard() {
               {t('game.contracts.rufer')}
             </button>
             <button
-              className={`contract-btn ${selectedContract === 'Wenz' ? 'selected' : ''} ${!canBid('Wenz') ? 'disabled' : ''}`}
-              onClick={() => setSelectedContract('Wenz')}
+              className={`contract-btn ${selectedContract === 'Wenz' && !selectedTrump ? 'selected' : ''} ${!canBid('Wenz') ? 'disabled' : ''}`}
+              onClick={() => {
+                setSelectedContract('Wenz')
+                setSelectedTrump('')
+              }}
               disabled={!canBid('Wenz')}
             >
               {t('game.contracts.wenz')}
             </button>
+            <div className="solo-group">
+              <span>{t('game.contracts.suitedWenz')}:</span>
+              {['Eichel', 'Gras', 'Herz', 'Schellen'].map(suit => (
+                <button
+                  key={`wenz-${suit}`}
+                  className={`contract-btn solo ${selectedContract === 'Wenz' && selectedTrump === suit ? 'selected' : ''} ${!canBid('Wenz', suit) ? 'disabled' : ''}`}
+                  onClick={() => {
+                    setSelectedContract('Wenz')
+                    setSelectedTrump(suit)
+                  }}
+                  disabled={!canBid('Wenz', suit)}
+                >
+                  {t(`game.suits.${suit.toLowerCase()}`)}
+                </button>
+              ))}
+            </div>
             <div className="solo-group">
               <span>{t('game.contracts.solo')}:</span>
               {['Eichel', 'Gras', 'Herz', 'Schellen'].map(suit => (
@@ -568,7 +665,12 @@ function GameBoard() {
             <button
               className="bid-btn"
               onClick={handleBid}
-              disabled={!selectedContract || (selectedContract === 'Rufer' && !selectedCalledAce) || (selectedContract === 'Rufer' && callableAceSuits.length === 0)}
+              disabled={
+                !selectedContract ||
+                (selectedContract === 'Rufer' && !selectedCalledAce) ||
+                (selectedContract === 'Rufer' && callableAceSuits.length === 0) ||
+                (selectedContract === 'Solo' && !selectedTrump)
+              }
             >
               {t('common.makeBid')}
             </button>
@@ -588,7 +690,7 @@ function GameBoard() {
             disabled={!isYourPlayTurn}
             selectedCard={selectedCard}
             sortable={true}
-            autoSort={true}
+            autoSort={autoSortCards}
             contractType={gameState.contract}
             trumpSuit={gameState.trump_suit || gameState.highest_bid?.trump_suit}
           />
@@ -619,11 +721,6 @@ function GameBoard() {
             {roundResult.declarer_name && (
               <p>{t('game.declarer', { name: roundResult.declarer_name })}</p>
             )}
-            {roundResult.partner_name ? (
-              <p>{t('game.partner', { name: roundResult.partner_name })}</p>
-            ) : roundResult.contract === 'Rufer' ? (
-              <p>{t('game.partnerUnknown')}</p>
-            ) : null}
             <p>{t('game.teamPoints', { points: roundResult.scores.team_points })}</p>
             <p>{t('game.opponentPoints', { points: roundResult.scores.opponents_points })}</p>
             <p>{t('game.gamePoints', { points: roundResult.game_points })}</p>
