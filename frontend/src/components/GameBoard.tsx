@@ -77,6 +77,7 @@ function GameBoard() {
   const [playAgainReady, setPlayAgainReady] = useState(false)
   const [playAgainCount, setPlayAgainCount] = useState(0)
   const [playAgainTotal, setPlayAgainTotal] = useState(4)
+  const [showScores, setShowScores] = useState(() => typeof window === 'undefined' || window.innerWidth >= 768)
   const [lastTrickWinner, setLastTrickWinner] = useState<number | null>(null)
   const [trickWinnerName, setTrickWinnerName] = useState('')
   const [livePoints, setLivePoints] = useState<number[]>([])
@@ -535,7 +536,18 @@ function GameBoard() {
       </div>
 
       {!isBiddingPhase && gameState.bidding_complete && (
-        <div className="live-scoreboard" aria-label={t('game.liveScore')}>
+        <div className="live-scoreboard-wrap">
+        <button
+          type="button"
+          className="score-toggle"
+          aria-expanded={showScores}
+          aria-controls="live-scoreboard"
+          onClick={() => setShowScores((v) => !v)}
+        >
+          {t('game.scoreToggle')} {showScores ? '▾' : '▸'}
+        </button>
+        {showScores && (
+        <div className="live-scoreboard" id="live-scoreboard" aria-label={t('game.liveScore')}>
           {playerNames.map((name, idx) => (
             <div
               key={`${name}-${idx}`}
@@ -548,6 +560,8 @@ function GameBoard() {
           <div className="live-score-total">
             {t('game.pointsOf120', { points: points.reduce((a, b) => a + (b || 0), 0) })}
           </div>
+        </div>
+        )}
         </div>
       )}
 
@@ -572,9 +586,25 @@ function GameBoard() {
               aria-current={isActive ? 'true' : undefined}
             >
               <div className="player-name">{playerNames[idx] || t('game.playerN', { n: idx + 1 })}</div>
+              {handSize !== null && handSize !== undefined && handSize > 0 && (
+                <div className="card-stack" aria-hidden="true">
+                  {Array.from({ length: Math.min(handSize, 8) }).map((_, i) => (
+                    <span key={i} className="card-back" />
+                  ))}
+                </div>
+              )}
               <div className="player-cards">
                 {handSize !== null && handSize !== undefined ? t('game.cardsCount', { count: handSize }) : '?'}
               </div>
+              {gameState.declarer_index === idx && !isBiddingPhase && (
+                <span className="seat-chip">{formatContractLabel(
+                  gameState.contract || gameState.highest_bid?.contract_type,
+                  gameState.called_ace || gameState.highest_bid?.called_ace,
+                  gameState.trump_suit || gameState.highest_bid?.trump_suit,
+                  suitLabels,
+                  t('game.aceWord')
+                )}</span>
+              )}
             </div>
           )
         })}
@@ -621,6 +651,7 @@ function GameBoard() {
         {/* Bottom Player - You */}
         <div className={`player-seat player-bottom ${isYourBidTurn || isYourPlayTurn ? 'active' : ''}`}>
           <div className="player-name">{t('game.youNamed', { name: playerNames[yourPlayerIndex] })}</div>
+          {(isYourBidTurn || isYourPlayTurn) && <div className="turn-cue">{t('game.yourTurnCue')}</div>}
         </div>
       </div>
 

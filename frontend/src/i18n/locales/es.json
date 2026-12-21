@@ -49,7 +49,8 @@
     "submit": "Enviar",
     "authenticationFailed": "Error de autenticación",
     "errorOccurred": "Ocurrió un error",
-    "noAccessToken": "No se recibió token de acceso"
+    "noAccessToken": "No se recibió token de acceso",
+    "fieldRequired": "Rellena este campo"
   },
   "game": {
     "title": "Schafkopf",
@@ -124,7 +125,9 @@
     "liveScore": "Puntos actuales",
     "you": "Tú",
     "pointsOf120": "{{points}} / 120",
-    "trickWonBy": "{{name}} ganó la baza"
+    "trickWonBy": "{{name}} ganó la baza",
+    "yourTurnCue": "Tu turno",
+    "scoreToggle": "Puntos"
   },
   "lobby": {
     "title": "Sala de juego",
@@ -145,7 +148,15 @@
     "noRoomsAvailable": "No hay salas disponibles. ¡Crea una para empezar!",
     "waitingForPlayer": "Esperando jugador...",
     "startGame": "Iniciar juego",
-    "room": "Sala"
+    "room": "Sala",
+    "noOpenTables": "No hay mesas abiertas. Crea una o juega con bots.",
+    "createTable": "Crear mesa",
+    "host": "Anfitrión",
+    "seatsFilled": "{{filled}}/{{max}} asientos",
+    "you": "Tú",
+    "emptySeat": "Asiento libre",
+    "invite": "Invitar con código",
+    "needAllReady": "Los cuatro jugadores deben estar listos"
   },
   "dashboard": {
     "title": "Inicio",

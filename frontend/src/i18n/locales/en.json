@@ -49,7 +49,8 @@
     "submit": "Submit",
     "authenticationFailed": "Authentication failed",
     "errorOccurred": "An error occurred",
-    "noAccessToken": "No access token received"
+    "noAccessToken": "No access token received",
+    "fieldRequired": "Please fill in this field"
   },
   "game": {
     "title": "Schafkopf",
@@ -124,7 +125,9 @@
     "youNamed": "You ({{name}})",
     "aceWord": "Ace",
     "sort": "Sort",
-    "sortCustom": "Custom"
+    "sortCustom": "Custom",
+    "yourTurnCue": "Your turn",
+    "scoreToggle": "Scores"
   },
   "lobby": {
     "title": "Game Lobby",
@@ -145,7 +148,15 @@
     "noRoomsAvailable": "No rooms available. Create one to start!",
     "waitingForPlayer": "Waiting for player...",
     "startGame": "Start Game",
-    "room": "Room"
+    "room": "Room",
+    "noOpenTables": "No open tables. Create one or play with bots.",
+    "createTable": "Create table",
+    "host": "Host",
+    "seatsFilled": "{{filled}}/{{max}} seats",
+    "you": "You",
+    "emptySeat": "Open seat",
+    "invite": "Invite with code",
+    "needAllReady": "All four players must be ready to start"
   },
   "dashboard": {
     "title": "Home",

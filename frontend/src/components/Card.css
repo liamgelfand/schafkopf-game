@@ -1,66 +1,79 @@
+/* Card size is driven by --card-w; set it on any ancestor to rescale. */
 .playing-card {
+  --cw: var(--card-w, clamp(52px, 15vw, 64px));
   position: relative;
-  width: 76px;
-  height: 108px;
+  width: var(--cw);
+  aspect-ratio: 5 / 7.5;
+  height: auto;
   padding: 0;
   border: none;
   background: transparent;
   cursor: pointer;
   flex-shrink: 0;
   font-family: var(--font-ui);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .playing-card-inner {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 10px;
-  border: 2px solid var(--wood-dark);
-  background:
-    linear-gradient(160deg, #fffdf8 0%, var(--card-cream) 45%, #efe6d4 100%);
-  box-shadow:
-    0 2px 4px rgba(44, 36, 22, 0.15),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+  border-radius: calc(var(--cw) * 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  background: var(--card-face);
+  box-shadow: var(--shadow-1);
   position: relative;
   overflow: hidden;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, outline-color 0.22s;
 }
 
 .playing-card-inner::before {
   content: '';
   position: absolute;
-  inset: 5px;
-  border: 1px solid rgba(61, 40, 23, 0.12);
-  border-radius: 7px;
+  inset: calc(var(--cw) * 0.06);
+  border: 1px solid rgba(20, 21, 26, 0.12);
+  border-radius: calc(var(--cw) * 0.06);
   pointer-events: none;
 }
 
-.playing-card:hover:not(.disabled) .playing-card-inner {
-  transform: translateY(-6px);
-  box-shadow: 0 10px 18px rgba(44, 36, 22, 0.22);
+@media (hover: hover) {
+  .playing-card:hover:not(.disabled) .playing-card-inner {
+    transform: translateY(-12px);
+    outline: 2px solid var(--accent);
+    box-shadow: var(--shadow-2);
+  }
 }
 
-.playing-card.selected .playing-card-inner {
-  border-color: var(--gold-accent);
-  border-width: 3px;
-  transform: translateY(-10px);
-  box-shadow: 0 12px 22px rgba(201, 162, 39, 0.35);
+.playing-card:focus-visible {
+  outline: none;
 }
 
-.playing-card.disabled {
-  cursor: not-allowed;
-}
-
-.playing-card.disabled:hover .playing-card-inner {
-  transform: none;
-  box-shadow:
-    0 2px 4px rgba(44, 36, 22, 0.15),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+.playing-card:focus-visible:not(.disabled) .playing-card-inner {
+  transform: translateY(-12px);
+  outline: 2px solid var(--accent);
 }
 
 .playing-card:focus-visible .playing-card-inner {
-  outline: 2px solid var(--gold-accent);
-  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus);
+}
+
+.playing-card.selected .playing-card-inner {
+  transform: translateY(-14px);
+  outline: 2px solid var(--accent);
+  box-shadow: var(--shadow-2);
+}
+
+.playing-card:hover,
+.playing-card:focus-visible,
+.playing-card.selected {
+  z-index: 5;
+}
+
+/* Illegal / not-playable */
+.playing-card.disabled {
+  cursor: not-allowed;
+  filter: brightness(0.55) saturate(0.6);
 }
 
 .playing-card-corner {
@@ -71,28 +84,25 @@
   line-height: 1;
   gap: 1px;
   z-index: 1;
+  color: inherit;
 }
 
 .playing-card-corner-tl {
-  top: 7px;
-  left: 7px;
+  top: calc(var(--cw) * 0.07);
+  left: calc(var(--cw) * 0.08);
 }
 
 .playing-card-corner-br {
-  bottom: 7px;
-  right: 7px;
+  bottom: calc(var(--cw) * 0.07);
+  right: calc(var(--cw) * 0.08);
   transform: rotate(180deg);
 }
 
 .playing-card-rank {
-  font-size: 0.95rem;
+  font-size: calc(var(--cw) * 0.25);
   font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.playing-card-glyph {
-  font-size: 1rem;
-  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
 .playing-card-center {
@@ -106,72 +116,47 @@
   pointer-events: none;
 }
 
-.playing-card-corner .suit-icon {
-  margin-top: 2px;
+.playing-card-corner svg.suit-icon-small {
+  width: calc(var(--cw) * 0.2);
+  height: calc(var(--cw) * 0.25);
 }
 
-.playing-card-center .suit-icon {
-  opacity: 1;
+.playing-card-center svg.suit-icon-large {
+  width: calc(var(--cw) * 0.5);
+  height: calc(var(--cw) * 0.625);
 }
 
-.playing-card.suit-eichel {
-  color: var(--card-black);
-}
-
-.playing-card.suit-gras {
-  color: var(--card-grass);
-}
-
-.playing-card.suit-herz {
-  color: var(--card-red);
-}
-
-.playing-card.suit-schellen {
-  color: var(--card-bell);
-}
+.playing-card.suit-eichel { color: var(--card-ink); }
+.playing-card.suit-gras { color: var(--card-green); }
+.playing-card.suit-herz { color: var(--card-red); }
+.playing-card.suit-schellen { color: var(--card-bell); }
 
 .playing-card-face-rank {
   font-family: var(--font-display);
-  font-size: 1.4rem;
+  font-size: calc(var(--cw) * 0.3);
   font-weight: 700;
   line-height: 1;
-  margin-bottom: 2px;
 }
 
 .playing-card.face-card .playing-card-center {
   gap: 0;
 }
 
-/* Trick area — smaller cards, scaled suit icons */
-.trick-display .playing-card {
-  width: 58px;
-  height: 82px;
+/* Card back (opponent stacks) */
+.card-back {
+  display: block;
+  width: calc(var(--card-w, 52px) * 0.5);
+  aspect-ratio: 5 / 7.5;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.12) 0 3px, transparent 3px 6px),
+    var(--card-back);
+  box-shadow: var(--shadow-1);
 }
 
-.trick-display .playing-card-rank {
-  font-size: 0.75rem;
-}
-
-.trick-display svg.suit-icon-small {
-  width: 11px;
-  height: 14px;
-}
-
-.trick-display svg.suit-icon-large {
-  width: 30px;
-  height: 38px;
-}
-
-.trick-display .playing-card-face-rank {
-  font-size: 1rem;
-}
-
-.trick-display .playing-card-corner-tl {
-  top: 5px;
-  left: 5px;
-}
-
-.trick-display .playing-card-corner-br {
-  bottom: 5px;
-  right: 5px;
+@media (min-width: 768px) {
+  .playing-card {
+    --cw: var(--card-w, 92px);
+  }
 }

@@ -49,7 +49,8 @@
     "submit": "提交",
     "authenticationFailed": "身份验证失败",
     "errorOccurred": "发生错误",
-    "noAccessToken": "未收到访问令牌"
+    "noAccessToken": "未收到访问令牌",
+    "fieldRequired": "请填写此项"
   },
   "game": {
     "title": "Schafkopf",
@@ -124,7 +125,9 @@
     "liveScore": "当前得分",
     "you": "你",
     "pointsOf120": "{{points}} / 120",
-    "trickWonBy": "{{name}} 赢得了这一墩"
+    "trickWonBy": "{{name}} 赢得了这一墩",
+    "yourTurnCue": "轮到你了",
+    "scoreToggle": "得分"
   },
   "lobby": {
     "title": "游戏大厅",
@@ -145,7 +148,15 @@
     "noRoomsAvailable": "没有可用房间。创建一个开始！",
     "waitingForPlayer": "等待玩家...",
     "startGame": "开始游戏",
-    "room": "房间"
+    "room": "房间",
+    "noOpenTables": "没有开放的牌桌。创建一个或与机器人对战。",
+    "createTable": "创建牌桌",
+    "host": "房主",
+    "seatsFilled": "{{filled}}/{{max}} 座位",
+    "you": "你",
+    "emptySeat": "空位",
+    "invite": "用房间码邀请",
+    "needAllReady": "四位玩家都准备好才能开始"
   },
   "dashboard": {
     "title": "首页",

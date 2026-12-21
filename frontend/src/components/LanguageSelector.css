@@ -1,31 +1,11 @@
 .language-selector {
-  display: inline-block;
+  display: inline-flex;
 }
 
 .language-select {
-  padding: 0.4rem 0.75rem;
-  border: 1px solid var(--gold-accent);
-  border-radius: var(--radius-sm);
-  background: rgba(247, 240, 227, 0.95);
-  font-size: 0.9rem;
+  width: auto;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  font-size: 1rem;
   cursor: pointer;
-  font-family: inherit;
-  color: var(--ink);
-  min-height: 36px;
 }
-
-.language-select:hover {
-  border-color: var(--gold-accent);
-}
-
-.language-select:focus {
-  outline: none;
-  border-color: var(--gold-accent);
-  box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
-}
-
-
-
-
-
-

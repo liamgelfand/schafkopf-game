@@ -1,136 +1,114 @@
 .login-page {
-  min-height: calc(100vh - 60px);
+  min-height: calc(100dvh - 60px);
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: var(--space-xl) var(--space-md);
+  padding: var(--space-6) var(--space-4);
 }
 
 .login-container {
-  background: var(--surface-panel);
-  padding: var(--space-xl);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-panel);
-  border: 1px solid var(--border-subtle);
-  max-width: 420px;
   width: 100%;
+  max-width: 400px;
   margin: 0 auto;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
-.login-container h1 {
+.login-logo {
   text-align: center;
-  font-family: var(--font-display);
-  font-size: 2.5rem;
+  font-size: 2.25rem;
   font-weight: 700;
-  color: var(--gold-accent);
-  margin: 0 0 var(--space-lg);
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+.guest-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.guest-button {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1.05rem;
+}
+
+.guest-hint {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-transform: lowercase;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
 }
 
 .auth-tabs {
   display: flex;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-lg);
-  border-bottom: 2px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border);
 }
 
 .auth-tabs button {
   flex: 1;
-  padding: var(--space-sm) var(--space-md);
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-4);
   background: transparent;
   border: none;
   border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
+  margin-bottom: -1px;
   font-size: 1rem;
   font-weight: 600;
-  color: var(--ink-muted);
+  color: var(--text-muted);
   cursor: pointer;
 }
 
-.auth-tabs button.active {
-  color: var(--gold-accent);
-  border-bottom-color: var(--gold-accent);
+.auth-tabs button:hover {
+  color: var(--text);
 }
 
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-md);
-  width: 100%;
+.auth-tabs button.active,
+.auth-tabs button[aria-selected='true'] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
+.auth-form,
 .auth-form-body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-  width: 100%;
-}
-
-.auth-form-footer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  margin-top: var(--space-sm);
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--border-subtle);
+  gap: var(--space-4);
   width: 100%;
 }
 
 .submit-button {
   width: 100%;
-  min-height: var(--btn-height);
-  padding: 0 var(--space-lg);
-  background: var(--gradient-gold);
-  color: var(--wood-dark);
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
 }
 
-.submit-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.back-link {
-  display: flex;
+.back-link-text {
+  align-self: center;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: var(--btn-height);
-  padding: 0 var(--space-lg);
-  background: transparent;
-  color: var(--ink-muted) !important;
-  text-decoration: none;
-  border-radius: var(--radius-md);
+  min-height: var(--tap);
+  font-size: 0.95rem;
   font-weight: 600;
-  border: 2px solid var(--border-subtle);
-}
-
-.back-link:hover {
-  border-color: var(--gold-accent);
-  color: var(--ink) !important;
-}
-
-.guest-section {
-  margin-bottom: 1.5rem;
-}
-
-.guest-button {
-  width: 100%;
-  font-size: 1.1rem;
-}
-
-.guest-hint {
-  font-size: 0.85rem;
-  opacity: 0.8;
-  text-align: center;
-}
-
-.guest-divider {
-  text-align: center;
-  margin-top: 1rem;
-  opacity: 0.7;
 }
