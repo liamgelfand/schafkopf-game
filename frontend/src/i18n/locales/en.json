@@ -30,7 +30,8 @@
     "gameRoom": "Game Room",
     "inProgress": "In Progress",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "close": "Close"
   },
   "home": {
     "title": "Welcome to Schafkopf",
@@ -115,7 +116,15 @@
     "liveScore": "Running points",
     "you": "You",
     "pointsOf120": "{{points}} / 120",
-    "trickWonBy": "{{name}} won the trick"
+    "trickWonBy": "{{name}} won the trick",
+    "connectionLost": "Connection lost. Please refresh or return to the lobby.",
+    "reconnecting": "Connection lost — reconnecting…",
+    "playerN": "Player {{n}}",
+    "cardsCount": "{{count}} cards",
+    "youNamed": "You ({{name}})",
+    "aceWord": "Ace",
+    "sort": "Sort",
+    "sortCustom": "Custom"
   },
   "lobby": {
     "title": "Game Lobby",

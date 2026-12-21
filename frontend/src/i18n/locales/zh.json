@@ -30,7 +30,8 @@
     "gameRoom": "游戏房间",
     "inProgress": "进行中",
     "yes": "是",
-    "no": "否"
+    "no": "否",
+    "close": "关闭"
   },
   "home": {
     "title": "欢迎来到Schafkopf",
@@ -69,7 +70,8 @@
     "contracts": {
       "rufer": "Rufer",
       "wenz": "Wenz",
-      "solo": "Solo"
+      "solo": "Solo",
+      "suitedWenz": "花色 Wenz"
     },
     "suits": {
       "eichel": "橡子",
@@ -85,7 +87,44 @@
     },
     "calledAce": "叫牌A",
     "selectTrump": "选择王牌花色",
-    "selectCalledAce": "选择叫牌A"
+    "selectCalledAce": "选择叫牌A",
+    "connectionLost": "连接已断开。请刷新页面或返回大厅。",
+    "reconnecting": "连接已断开——正在重新连接…",
+    "playerN": "玩家 {{n}}",
+    "cardsCount": "{{count}} 张牌",
+    "youNamed": "你（{{name}}）",
+    "aceWord": "A",
+    "sort": "排序",
+    "sortCustom": "自定义",
+    "reshuffled": "已重新发牌——重新开始叫牌。",
+    "playerLeft": "玩家\"{{name}}\"离开了游戏。",
+    "errorTitle": "游戏已结束",
+    "noCallableAces": "你持有所有 A——不能叫 Rufer。",
+    "roundComplete": "本轮结束",
+    "declarerWon": "庄家一方获胜！",
+    "opponentsWon": "对手获胜！",
+    "teamPoints": "队伍得分：{{points}} / 120",
+    "opponentPoints": "对手：{{points}}",
+    "gamePoints": "游戏得分：{{points}}",
+    "schneider": "Schneider！",
+    "schwarz": "Schwarz！",
+    "playerPoints": "{{name}}：{{points}} 分（{{tricks}} 墩）",
+    "declarer": "庄家：{{name}}",
+    "partner": "搭档：{{name}}",
+    "partnerUnknown": "搭档：持有所叫 A 的玩家",
+    "playAgain": "再玩一局",
+    "playAgainWaiting": "等待中… {{count}}/{{total}} 已准备",
+    "backToDashboard": "返回仪表板",
+    "partnerRevealed": "搭档已揭示：{{name}}（所叫 {{ace}} A）",
+    "partnerHidden": "打出 A 之前搭档保持隐藏",
+    "roleDeclarer": "你是庄家",
+    "rolePartner": "你是搭档",
+    "roleOpponent": "你是对手",
+    "roleUnknown": "搭档未知",
+    "liveScore": "当前得分",
+    "you": "你",
+    "pointsOf120": "{{points}} / 120",
+    "trickWonBy": "{{name}} 赢得了这一墩"
   },
   "lobby": {
     "title": "游戏大厅",
@@ -120,7 +159,8 @@
     "viewStats": "查看您的游戏统计信息",
     "learnToPlay": "学习如何游戏",
     "failedToCreateRoom": "创建房间失败",
-    "failedToJoinRoom": "加入房间失败"
+    "failedToJoinRoom": "加入房间失败",
+    "practiceVsBots": "与机器人练习"
   },
   "settings": {
     "title": "设置",

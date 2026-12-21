@@ -58,18 +58,19 @@ function SettingsSidebar({ isOpen, onClose }: SettingsSidebarProps) {
   return (
     <>
       <div className="settings-overlay" onClick={onClose} />
-      <div className="settings-sidebar">
+      <div className="settings-sidebar" role="dialog" aria-modal="true" aria-labelledby="settings-title">
         <div className="settings-header">
-          <h2>{t('settings.title')}</h2>
-          <button className="close-button" onClick={onClose}>×</button>
+          <h2 id="settings-title">{t('settings.title')}</h2>
+          <button type="button" className="close-button" aria-label={t('common.close')} onClick={onClose}>×</button>
         </div>
 
         <div className="settings-content">
           <section className="settings-section">
             <h3>{t('settings.gamePreferences')}</h3>
             <div className="setting-item">
-              <label>{t('settings.cardSort')}</label>
+              <label htmlFor="setting-card-sort">{t('settings.cardSort')}</label>
               <select
+                id="setting-card-sort"
                 value={preferences.card_sort}
                 onChange={(e) => updatePreference('card_sort', e.target.value)}
               >
@@ -93,8 +94,9 @@ function SettingsSidebar({ isOpen, onClose }: SettingsSidebarProps) {
           <section className="settings-section">
             <h3>{t('settings.language')}</h3>
             <div className="setting-item">
-              <label>{t('settings.language')}</label>
+              <label htmlFor="setting-language">{t('settings.language')}</label>
               <select
+                id="setting-language"
                 value={preferences.language}
                 onChange={(e) => updatePreference('language', e.target.value)}
               >

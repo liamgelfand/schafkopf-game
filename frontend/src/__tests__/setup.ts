@@ -41,6 +41,8 @@ if (!i18n.isInitialized) {
             suits: { eichel: 'Eichel', gras: 'Gras', herz: 'Herz', schellen: 'Schellen' },
             calledAce: 'Called ace',
             selectCalledAce: 'Select called ace',
+            cardsCount: '{{count}} cards',
+            trickWonBy: '{{name}} won the trick',
           },
           errors: { gameNotFound: 'Game not found' },
           common: { backToHome: 'Back to home', makeBid: 'Make bid', pass: 'Pass' },

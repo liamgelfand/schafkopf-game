@@ -30,7 +30,8 @@
     "gameRoom": "Spielraum",
     "inProgress": "Läuft",
     "yes": "Ja",
-    "no": "Nein"
+    "no": "Nein",
+    "close": "Schließen"
   },
   "home": {
     "title": "Willkommen bei Schafkopf",
@@ -101,7 +102,29 @@
     "liveScore": "Laufende Punkte",
     "you": "Du",
     "pointsOf120": "{{points}} / 120",
-    "trickWonBy": "{{name}} hat den Stich gewonnen"
+    "trickWonBy": "{{name}} hat den Stich gewonnen",
+    "connectionLost": "Verbindung verloren. Bitte Seite neu laden oder zur Lobby zurückkehren.",
+    "reconnecting": "Verbindung verloren — verbinde neu…",
+    "playerN": "Spieler {{n}}",
+    "cardsCount": "{{count}} Karten",
+    "youNamed": "Du ({{name}})",
+    "aceWord": "Ass",
+    "sort": "Sortieren",
+    "sortCustom": "Eigene",
+    "errorTitle": "Spiel beendet",
+    "noCallableAces": "Du hältst alle Asse — du kannst keinen Rufer spielen.",
+    "roundComplete": "Runde beendet",
+    "declarerWon": "Das Spielerteam gewinnt!",
+    "opponentsWon": "Die Gegner gewinnen!",
+    "teamPoints": "Teampunkte: {{points}} / 120",
+    "opponentPoints": "Gegner: {{points}}",
+    "gamePoints": "Spielpunkte: {{points}}",
+    "schneider": "Schneider!",
+    "schwarz": "Schwarz!",
+    "playerPoints": "{{name}}: {{points}} Punkte ({{tricks}} Stiche)",
+    "declarer": "Spieler: {{name}}",
+    "partner": "Partner: {{name}}",
+    "partnerUnknown": "Partner: Besitzer des gerufenen Asses"
   },
   "lobby": {
     "title": "Spiel-Lobby",
