@@ -30,7 +30,8 @@
     "gameRoom": "Sala de juego",
     "inProgress": "En progreso",
     "yes": "Sí",
-    "no": "No"
+    "no": "No",
+    "close": "Cerrar"
   },
   "home": {
     "title": "Bienvenido a Schafkopf",
@@ -69,7 +70,8 @@
     "contracts": {
       "rufer": "Rufer",
       "wenz": "Wenz",
-      "solo": "Solo"
+      "solo": "Solo",
+      "suitedWenz": "Wenz de palo"
     },
     "suits": {
       "eichel": "Eichel",
@@ -85,7 +87,44 @@
     },
     "calledAce": "As llamado",
     "selectTrump": "Seleccionar palo de triunfo",
-    "selectCalledAce": "Seleccionar as llamado"
+    "selectCalledAce": "Seleccionar as llamado",
+    "connectionLost": "Conexión perdida. Actualiza la página o vuelve al lobby.",
+    "reconnecting": "Conexión perdida — reconectando…",
+    "playerN": "Jugador {{n}}",
+    "cardsCount": "{{count}} cartas",
+    "youNamed": "Tú ({{name}})",
+    "aceWord": "As",
+    "sort": "Ordenar",
+    "sortCustom": "Personalizado",
+    "reshuffled": "Cartas repartidas de nuevo — las apuestas comienzan otra vez.",
+    "playerLeft": "El jugador \"{{name}}\" abandonó la partida.",
+    "errorTitle": "Partida terminada",
+    "noCallableAces": "Tienes todos los ases — no puedes llamar Rufer.",
+    "roundComplete": "Ronda completada",
+    "declarerWon": "¡Gana el equipo del declarante!",
+    "opponentsWon": "¡Ganan los oponentes!",
+    "teamPoints": "Puntos del equipo: {{points}} / 120",
+    "opponentPoints": "Oponentes: {{points}}",
+    "gamePoints": "Puntos de juego: {{points}}",
+    "schneider": "¡Schneider!",
+    "schwarz": "¡Schwarz!",
+    "playerPoints": "{{name}}: {{points}} pts ({{tricks}} bazas)",
+    "declarer": "Declarante: {{name}}",
+    "partner": "Compañero: {{name}}",
+    "partnerUnknown": "Compañero: quien tenga el As llamado",
+    "playAgain": "Jugar de nuevo",
+    "playAgainWaiting": "Esperando… {{count}}/{{total}} listos",
+    "backToDashboard": "Volver al panel",
+    "partnerRevealed": "Compañero revelado: {{name}} (As de {{ace}} llamado)",
+    "partnerHidden": "Compañero oculto hasta que se juegue el As",
+    "roleDeclarer": "Eres el declarante",
+    "rolePartner": "Eres el compañero",
+    "roleOpponent": "Eres oponente",
+    "roleUnknown": "Compañero desconocido",
+    "liveScore": "Puntos actuales",
+    "you": "Tú",
+    "pointsOf120": "{{points}} / 120",
+    "trickWonBy": "{{name}} ganó la baza"
   },
   "lobby": {
     "title": "Sala de juego",
@@ -120,7 +159,8 @@
     "viewStats": "Ver tus estadísticas de juego",
     "learnToPlay": "Aprender a jugar",
     "failedToCreateRoom": "Error al crear la sala",
-    "failedToJoinRoom": "Error al unirse a la sala"
+    "failedToJoinRoom": "Error al unirse a la sala",
+    "practiceVsBots": "Practicar contra bots"
   },
   "settings": {
     "title": "Configuración",
