@@ -1,4 +1,5 @@
 """BDD tests for bidding using pytest-bdd"""
+from app.game_logic.contracts import get_callable_ace_suits
 import pytest
 from pytest_bdd import given, when, then, scenario, parsers
 from app.models.game import Game
@@ -71,11 +72,9 @@ def player_has_bid(game, player_index, contract):
     if contract == "Rufer":
         # Find an ace not in player's hand
         player = game.players[player_index]
-        for suit in [Suit.EICHEL, Suit.GRAS, Suit.HERZ, Suit.SCHELLEN]:
-            has_ace = any(card.suit == suit and card.rank.value == "Ace" for card in player.hand)
-            if not has_ace:
-                game.make_bid(player_index, "Rufer", None, suit)
-                break
+        callable_suits = get_callable_ace_suits(player.hand)
+        if callable_suits:
+            game.make_bid(player_index, "Rufer", None, callable_suits[0])
     elif contract == "Wenz":
         game.make_bid(player_index, "Wenz")
     elif contract == "Solo":

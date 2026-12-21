@@ -40,18 +40,16 @@ def calculate_round_score(
     # Determine win/loss
     won = team_points >= 61
     
-    # Check for Schneider (91+ points)
-    schneider = team_points >= 91
-    
-    # Check for Schwarz (all 8 tricks)
+    # Schneider: winners reach 91+; the losing declarer team stays at 30 or less
+    schneider = team_points >= 91 if won else team_points <= 30
+
+    # Schwarz: winners took all 8 tricks; the losing declarer team took none
     declarer_tricks = len(declarer.tricks_won)
-    schwarz = declarer_tricks == 8
-    
-    # In partnership, check if partner has all tricks
+    team_tricks = declarer_tricks
     if contract.contract_type == "Rufer" and contract.partner_index is not None:
-        partner_tricks = len(players[contract.partner_index].tricks_won)
-        schwarz = declarer_tricks + partner_tricks == 8
-    
+        team_tricks += len(players[contract.partner_index].tricks_won)
+    schwarz = team_tricks == 8 if won else team_tricks == 0
+
     return {
         "declarer_points": declarer_points,
         "team_points": team_points,
@@ -79,17 +77,18 @@ def calculate_game_points(round_score: Dict, contract_type: str) -> int:
         "Solo": 3,
     }
     
-    if not round_score["won"]:
-        return -base_points[contract_type]
-    
     points = base_points[contract_type]
-    
+
+    # Schneider / Schwarz double the stake for the winning side, whoever it is
     if round_score["schneider"]:
         points *= 2
-    
+
     if round_score["schwarz"]:
         points *= 2
-    
+
+    if not round_score["won"]:
+        return -points
+
     return points
 
 

@@ -1,3 +1,5 @@
+from app.models.card import Card, Rank
+from app.game_logic.contracts import get_callable_ace_suits
 """E2E tests for complete game flow"""
 import pytest
 from fastapi.testclient import TestClient
@@ -39,12 +41,7 @@ class TestE2EGameFlow:
         
         # Test Rufer
         player0 = game.players[0]
-        ace_not_in_hand = None
-        for suit in [Suit.EICHEL, Suit.GRAS, Suit.HERZ, Suit.SCHELLEN]:
-            has_ace = any(card.suit == suit and card.rank.value == "Ace" for card in player0.hand)
-            if not has_ace:
-                ace_not_in_hand = suit
-                break
+        ace_not_in_hand = (get_callable_ace_suits(player0.hand) or [None])[0]
         
         if ace_not_in_hand:
             assert game.make_bid(0, "Rufer", None, ace_not_in_hand)[0] == True
@@ -75,7 +72,8 @@ class TestE2EGameFlow:
         # Set up bidding
         game.current_bidder_index = 0
         ace_not_in_hand = Suit.EICHEL
-        game.make_bid(0, "Rufer", None, ace_not_in_hand)
+        game.players[0].hand[0] = Card(Suit.EICHEL, Rank.SEVEN)  # legal call needs a plain Eichel card
+        assert game.make_bid(0, "Rufer", None, ace_not_in_hand)[0]
         
         # Complete bidding with passes (current_bidder_index is auto-incremented by make_bid)
         # After the bid, current_bidder_index should be 1
@@ -128,12 +126,7 @@ class TestE2EGameFlow:
         # Test hierarchy: Rufer < Wenz < Suited Wenz < Solo
         # Find an ace NOT in player's hand
         player0 = game.players[0]
-        ace_not_in_hand = None
-        for suit in [Suit.EICHEL, Suit.GRAS, Suit.HERZ, Suit.SCHELLEN]:
-            has_ace = any(card.suit == suit and card.rank.value == "Ace" for card in player0.hand)
-            if not has_ace:
-                ace_not_in_hand = suit
-                break
+        ace_not_in_hand = (get_callable_ace_suits(player0.hand) or [None])[0]
         
         if not ace_not_in_hand:
             pytest.skip("Could not find an ace not in player's hand for testing")

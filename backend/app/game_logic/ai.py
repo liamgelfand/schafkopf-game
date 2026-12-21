@@ -3,6 +3,7 @@ from typing import List, Optional
 from app.models.player import Player
 from app.models.card import Card, Suit, Rank
 from app.game_logic.tricks import get_valid_plays
+from app.game_logic.contracts import get_callable_ace_suits
 
 
 def ai_choose_card(
@@ -10,9 +11,10 @@ def ai_choose_card(
     led_card: Optional[Card],
     contract_type: str,
     trump_suit: Optional[Suit] = None,
+    called_ace_suit: Optional[Suit] = None,
 ) -> Optional[Card]:
     """Basic AI: choose a random valid card to play."""
-    valid_plays = get_valid_plays(player, led_card, contract_type, trump_suit)
+    valid_plays = get_valid_plays(player, led_card, contract_type, trump_suit, called_ace_suit)
     if not valid_plays:
         return None
     return random.choice(valid_plays)
@@ -29,10 +31,8 @@ def ai_choose_contract(
 
 
 def ai_choose_called_ace(player: Player) -> Optional[Suit]:
-    """AI chooses which Ace to call in Rufer (must not hold that Ace)."""
-    player_aces = {card.suit for card in player.hand if card.rank == Rank.ACE}
-    all_suits = [Suit.EICHEL, Suit.GRAS, Suit.HERZ, Suit.SCHELLEN]
-    available_aces = [suit for suit in all_suits if suit not in player_aces]
+    """AI chooses which Ace to call in Rufer (must be a legal call)."""
+    available_aces = get_callable_ace_suits(player.hand)
     if available_aces:
         return random.choice(available_aces)
     return None

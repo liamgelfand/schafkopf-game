@@ -1,3 +1,4 @@
+from app.game_logic.contracts import get_callable_ace_suits
 import pytest
 from app.models.game import Game
 from app.models.card import Suit, Rank, Card
@@ -55,12 +56,7 @@ def test_bidding_phase():
     
     # Player 0 makes a bid - find an ace NOT in player's hand
     player0 = game.players[0]
-    ace_not_in_hand = None
-    for suit in [Suit.EICHEL, Suit.GRAS, Suit.HERZ, Suit.SCHELLEN]:
-        has_ace = any(card.suit == suit and card.rank.value == "Ace" for card in player0.hand)
-        if not has_ace:
-            ace_not_in_hand = suit
-            break
+    ace_not_in_hand = (get_callable_ace_suits(player0.hand) or [None])[0]
     
     if ace_not_in_hand:
         result, _ = game.make_bid(0, "Rufer", None, ace_not_in_hand)
@@ -130,12 +126,7 @@ def test_bidding_completion():
     
     # Player 0 makes a bid - find an ace not in hand
     player0 = game.players[0]
-    ace_not_in_hand = None
-    for suit in [Suit.EICHEL, Suit.GRAS, Suit.HERZ, Suit.SCHELLEN]:
-        has_ace = any(card.suit == suit and card.rank.value == "Ace" for card in player0.hand)
-        if not has_ace:
-            ace_not_in_hand = suit
-            break
+    ace_not_in_hand = (get_callable_ace_suits(player0.hand) or [None])[0]
     
     if ace_not_in_hand:
         game.make_bid(0, "Rufer", None, ace_not_in_hand)

@@ -38,10 +38,11 @@ class Player:
         self,
         led_card: Optional['Card'],
         contract_type: str,
-        trump_suit: 'Suit' = None
+        trump_suit: 'Suit' = None,
+        called_ace_suit: 'Suit' = None,
     ) -> List[Card]:
         from app.game_logic.tricks import get_valid_plays as tricks_get_valid_plays
-        return tricks_get_valid_plays(self, led_card, contract_type, trump_suit)
+        return tricks_get_valid_plays(self, led_card, contract_type, trump_suit, called_ace_suit)
     
     def add_trick(self, trick: List[Card]):
         """Add a won trick to the player's collection"""
