@@ -40,6 +40,7 @@ function Card({ card, onClick, disabled = false, selected = false }: CardProps) 
       onClick={disabled ? undefined : onClick}
       disabled={disabled}
       aria-label={`${rank} ${suitLabel}`}
+      aria-disabled={disabled || undefined}
     >
       <span className="playing-card-inner">
         <span className="playing-card-corner playing-card-corner-tl">

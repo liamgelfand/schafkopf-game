@@ -1,744 +1,191 @@
 .game-board {
-
   width: 100%;
-
-  min-height: calc(100vh - 60px);
-
-  padding: var(--space-lg) var(--space-md) var(--space-xl);
-
-  background: var(--gradient-page);
-
+  min-height: calc(100dvh - 60px);
+  padding: var(--space-3) var(--space-3) calc(var(--space-5) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow-x: hidden;
 }
 
+.game-board > * {
+  width: 100%;
+  max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
+}
 
+.game-board > .round-result-overlay {
+  max-width: none;
+  margin: 0;
+}
 
 .game-loading,
-
 .game-error {
-
-  background: var(--surface-panel);
-
-  border: 1px solid var(--border-subtle);
-
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-
-  padding: var(--space-xl);
-
+  padding: var(--space-6);
   text-align: center;
-
   max-width: 480px;
-
-  margin: var(--space-xl) auto;
-
-  box-shadow: var(--shadow-panel);
-
+  margin: var(--space-6) auto;
+  box-shadow: var(--shadow-3);
 }
-
-
 
 .game-error h2 {
-
-  font-family: var(--font-display);
-
-  color: var(--burgundy);
-
-  margin: 0 0 var(--space-md);
-
+  color: var(--danger);
+  margin-bottom: var(--space-3);
 }
-
-
 
 .game-error p {
-
-  color: var(--ink-muted);
-
-  margin: 0 0 var(--space-lg);
-
+  color: var(--text-muted);
+  margin-bottom: var(--space-5);
 }
-
-
-
-.game-home-link,
 
 .game-leave-btn {
-
-  display: inline-flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  min-height: var(--btn-height);
-
-  padding: 0 var(--space-xl);
-
-  background: var(--gradient-wood);
-
-  color: var(--card-cream);
-
-  border: none;
-
-  border-radius: var(--radius-md);
-
-  font-weight: 600;
-
-  text-decoration: none;
-
-  cursor: pointer;
-
-  font-family: var(--font-ui);
-
-  font-size: 1rem;
-
+  align-self: center;
+  width: auto;
+  margin-top: var(--space-3);
 }
 
-
-
+/* ---- Header strip ---- */
 .game-header {
-
-  background: var(--surface-panel);
-
-  border: 1px solid var(--border-subtle);
-
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
-
-  padding: var(--space-md) var(--space-lg);
-
-  margin: 0 auto var(--space-lg);
-
-  max-width: 960px;
-
+  padding: var(--space-2) var(--space-4);
   display: flex;
-
   justify-content: space-between;
-
   align-items: center;
-
   flex-wrap: wrap;
-
-  gap: var(--space-sm);
-
-  box-shadow: var(--shadow-soft);
-
+  gap: var(--space-1) var(--space-4);
 }
-
-
 
 .game-header h2 {
-
-  margin: 0;
-
-  font-family: var(--font-display);
-
-  color: var(--gold-accent);
-
-  font-size: 1.5rem;
-
+  color: var(--accent);
+  font-size: 1.25rem;
 }
-
-
 
 .contract-display,
+.trick-counter {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.contract-display {
+  color: var(--text);
+}
+
+.contract-role,
+.contract-declarer {
+  font-weight: 500;
+}
 
 .trick-counter {
-
-  color: var(--ink-muted);
-
-  font-weight: 600;
-
-  font-size: 0.95rem;
-
+  font-variant-numeric: tabular-nums;
 }
 
+/* ---- Banners ---- */
+.trick-winner-banner,
+.game-reconnecting,
+.reshuffle-hint {
+  text-align: center;
+  padding: var(--space-2) var(--space-4);
+  background: var(--warning-bg);
+  border: 1px solid var(--accent);
+  color: var(--warning);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+}
 
+.game-reconnecting {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: var(--surface-raised);
+}
 
-.game-table {
-
-  position: relative;
-
-  width: 100%;
-
-  max-width: min(820px, 94vw);
-
-  height: min(520px, 58vh);
-
-  margin: 0 auto var(--space-lg);
-
-  background: var(--gradient-felt);
-
+.game-reconnecting::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--accent);
+  border-right-color: transparent;
   border-radius: 50%;
-
-  border: 3px solid var(--felt-light);
-
-  box-shadow:
-
-    0 16px 40px rgba(0, 0, 0, 0.4),
-
-    inset 0 0 60px rgba(0, 0, 0, 0.2),
-
-    0 0 0 6px var(--wood-rail),
-
-    0 0 0 10px var(--wood-dark);
-
+  animation: spin 0.9s linear infinite;
 }
 
-
-
-.player-seat {
-
-  position: absolute;
-
-  background: var(--surface-panel);
-
-  padding: var(--space-sm) var(--space-md);
-
-  border-radius: var(--radius-md);
-
-  text-align: center;
-
-  min-width: 110px;
-
-  border: 2px solid var(--border-subtle);
-
-  box-shadow: var(--shadow-soft);
-
-  transition: transform 0.2s, border-color 0.2s;
-
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
-
-
-.player-seat.active {
-
-  background: var(--gradient-gold);
-
-  color: var(--wood-dark);
-
-  border-color: var(--gold-accent);
-
-  transform: scale(1.06);
-
-  z-index: 10;
-
+.reshuffle-hint {
+  margin-top: var(--space-2);
+  font-size: 0.85rem;
 }
 
-
-
-.player-seat.player-top { top: 16px; left: 50%; transform: translateX(-50%); }
-
-.player-seat.player-top.active { transform: translateX(-50%) scale(1.06); }
-
-.player-seat.player-left { left: 16px; top: 50%; transform: translateY(-50%); }
-
-.player-seat.player-left.active { transform: translateY(-50%) scale(1.06); }
-
-.player-seat.player-right { right: 16px; top: 50%; transform: translateY(-50%); }
-
-.player-seat.player-right.active { transform: translateY(-50%) scale(1.06); }
-
-.player-seat.player-bottom { bottom: 16px; left: 50%; transform: translateX(-50%); }
-
-.player-seat.player-bottom.active { transform: translateX(-50%) scale(1.06); }
-
-
-
-.player-name {
-
-  font-weight: 700;
-
-  font-size: 0.9rem;
-
-  margin-bottom: 0.2rem;
-
-}
-
-
-
-.player-cards {
-
-  font-size: 0.8rem;
-
-  color: var(--ink-muted);
-
-}
-
-
-
-.player-seat.active .player-cards { color: var(--wood-dark); }
-
-
-
-.table-center {
-
-  position: absolute;
-
-  width: min(300px, 72%);
-
-  height: min(200px, 44%);
-
-  background: rgba(247, 240, 227, 0.92);
-
-  border: 2px solid var(--border-subtle);
-
-  border-radius: var(--radius-md);
-
+.game-bid-error {
   display: flex;
-
   align-items: center;
-
-  justify-content: center;
-
-  box-shadow: inset 0 2px 8px rgba(44, 36, 22, 0.08);
-
-}
-
-
-
-.bidding-status {
-
-  text-align: center;
-
-  padding: var(--space-md);
-
-  width: 100%;
-
-}
-
-
-
-.bidding-status .current-bidder {
-
-  font-weight: 700;
-
-  color: var(--ink);
-
-  margin-bottom: var(--space-xs);
-
-}
-
-
-
-.bidding-status .highest-bid,
-
-.bidding-status .passes-count {
-
-  font-size: 0.9rem;
-
-  color: var(--ink-muted);
-
-  margin-top: 0.25rem;
-
-}
-
-
-
-.trick-display {
-
-  display: flex;
-
-  gap: var(--space-sm);
-
-  flex-wrap: wrap;
-
-  justify-content: center;
-
-  align-items: center;
-
-  padding: var(--space-sm);
-
-}
-
-
-
-.empty-trick {
-
-  color: var(--ink-faint);
-
-  font-style: italic;
-
-  font-size: 0.9rem;
-
-}
-
-
-
-.bidding-panel,
-
-.your-hand-section {
-
-  background: var(--surface-panel);
-
-  border: 1px solid var(--border-subtle);
-
-  border-radius: var(--radius-lg);
-
-  padding: var(--space-lg);
-
-  margin: 0 auto var(--space-md);
-
-  max-width: 960px;
-
-  box-shadow: var(--shadow-soft);
-
-}
-
-
-
-.bidding-panel h3,
-
-.your-hand-section h3 {
-
-  font-family: var(--font-display);
-
-  color: var(--gold-accent);
-
-  margin: 0 0 var(--space-md);
-
-  font-size: 1.25rem;
-
-}
-
-
-
-.contract-options {
-
-  display: flex;
-
-  flex-direction: column;
-
-  gap: var(--space-md);
-
-  margin-bottom: var(--space-md);
-
-}
-
-
-
-.contract-btn {
-
-  min-height: 44px;
-
-  padding: 0 var(--space-lg);
-
-  background: var(--surface-muted);
-
-  color: var(--ink);
-
-  border: 2px solid var(--border-subtle);
-
-  border-radius: var(--radius-md);
-
-  font-size: 1rem;
-
+  justify-content: space-between;
+  gap: var(--space-4);
   font-weight: 600;
-
-  cursor: pointer;
-
-  transition: border-color 0.15s, background 0.15s;
-
 }
 
-
-
-.contract-btn:hover:not(:disabled):not(.disabled) {
-
-  border-color: var(--gold-accent);
-
-}
-
-
-
-.contract-btn.selected {
-
-  background: var(--gradient-gold);
-
-  color: var(--wood-dark);
-
-  border-color: var(--gold-accent);
-
-}
-
-
-
-.contract-btn.disabled,
-
-.contract-btn:disabled {
-
-  opacity: 0.4;
-
-  cursor: not-allowed;
-
-}
-
-
-
-.solo-group {
-
-  display: flex;
-
-  flex-wrap: wrap;
-
-  align-items: center;
-
-  gap: var(--space-sm);
-
-}
-
-
-
-.solo-group > span {
-
-  font-weight: 700;
-
-  color: var(--ink);
-
-  min-width: 48px;
-
-}
-
-
-
-.solo-group .contract-btn.solo {
-
-  flex: 1;
-
-  min-width: 90px;
-
-}
-
-
-
-.called-ace-select {
-
-  display: flex;
-
-  align-items: center;
-
-  gap: var(--space-md);
-
-  margin-bottom: var(--space-md);
-
-  padding: var(--space-md);
-
-  background: var(--surface-muted);
-
-  border-radius: var(--radius-md);
-
-}
-
-
-
-.called-ace-select label {
-
-  font-weight: 600;
-
-  color: var(--ink);
-
-}
-
-
-
-.called-ace-select select {
-
-  flex: 1;
-
-  min-height: var(--input-height);
-
-  padding: 0 var(--space-md);
-
-  border: 2px solid var(--border-subtle);
-
-  border-radius: var(--radius-sm);
-
-  background: var(--card-cream);
-
-  font-size: 1rem;
-
-}
-
-
-
-.bidding-actions {
-
-  display: flex;
-
-  gap: var(--space-md);
-
-  flex-wrap: wrap;
-
-}
-
-
-
-.bid-btn,
-
-.pass-btn {
-
-  flex: 1;
-
-  min-width: 140px;
-
-  min-height: var(--btn-height);
-
-  padding: 0 var(--space-lg);
-
+.game-bid-error-dismiss {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  background: transparent;
   border: none;
-
-  border-radius: var(--radius-md);
-
-  font-size: 1rem;
-
-  font-weight: 700;
-
-  cursor: pointer;
-
+  color: var(--danger);
+  font-size: 1.5rem;
+  line-height: 1;
 }
 
-
-
-.bid-btn {
-
-  background: var(--gradient-gold);
-
-  color: var(--wood-dark);
-
-}
-
-
-
-.bid-btn:disabled {
-
-  opacity: 0.5;
-
-  cursor: not-allowed;
-
-}
-
-
-
-.pass-btn {
-
-  background: var(--burgundy);
-
-  color: var(--card-cream);
-
-}
-
-
-
-.game-leave-btn {
-
-  display: block;
-
-  margin: var(--space-lg) auto 0;
-
-}
-
-.round-result-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(44, 36, 22, 0.65);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: var(--space-md);
-}
-
-.round-result-panel {
-  background: var(--surface-panel);
-  border: 2px solid var(--gold-accent);
-  border-radius: var(--radius-md);
-  padding: var(--space-xl);
-  max-width: 420px;
-  width: 100%;
-  text-align: center;
-  box-shadow: var(--shadow-panel);
-}
-
-.round-result-panel h2 {
-  font-family: var(--font-display);
-  color: var(--wood-dark);
-  margin-bottom: var(--space-md);
-}
-
-.round-result-outcome {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--burgundy);
-  margin-bottom: var(--space-sm);
-}
-
-.round-result-bonus {
-  color: var(--gold-dark);
-  font-weight: 700;
-}
-
-.round-result-players {
-  list-style: none;
-  margin: var(--space-md) 0;
-  padding: 0;
-  text-align: left;
-}
-
-.round-result-players li {
-  padding: 0.25rem 0;
-  color: var(--ink);
-}
-
-.round-result-contract {
-  font-weight: 600;
-  color: var(--ink);
-  margin-bottom: var(--space-sm);
-}
-
-.round-result-actions {
+/* ---- Live score (collapsible) ---- */
+.live-scoreboard-wrap {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  margin-top: var(--space-md);
+  align-items: stretch;
+  gap: var(--space-2);
 }
 
-.round-result-btn {
-  padding: 0.6rem 1.5rem;
-  background: var(--burgundy);
-  color: var(--card-cream);
-  border: none;
-  border-radius: var(--radius-sm);
+.score-toggle {
+  align-self: flex-end;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   font-weight: 600;
-  cursor: pointer;
 }
 
-.round-result-btn:hover:not(:disabled) {
-  background: var(--burgundy-dark);
-}
-
-.round-result-btn-primary {
-  background: var(--gold-accent);
-  color: var(--wood-dark);
-}
-
-.round-result-btn-primary:hover:not(:disabled) {
-  background: var(--gold-light);
-}
-
-.round-result-btn:disabled {
-  opacity: 0.7;
-  cursor: default;
+.score-toggle:hover {
+  border-color: var(--accent);
 }
 
 .live-scoreboard {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
   justify-content: center;
   align-items: center;
-  margin: 0 auto var(--space-md);
-  max-width: 720px;
-  padding: 0.5rem 0.75rem;
-  background: var(--surface-panel);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  animation: sheet-up 0.22s ease-out;
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 
 .live-score-seat {
@@ -746,198 +193,453 @@
   flex-direction: column;
   align-items: center;
   min-width: 4.5rem;
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
 }
 
 .live-score-seat.you {
-  background: rgba(201, 162, 39, 0.15);
+  background: var(--warning-bg);
 }
 
 .live-score-seat.last-winner {
-  outline: 2px solid var(--gold-accent);
+  outline: 2px solid var(--accent);
 }
 
 .live-score-name {
   font-size: 0.75rem;
-  color: var(--ink-muted);
+  color: var(--text-muted);
+  max-width: 7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .live-score-pts {
   font-weight: 700;
-  font-size: 1.1rem;
-  color: var(--wood-dark);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .live-score-total {
-  margin-left: 0.5rem;
   font-size: 0.85rem;
-  color: var(--ink-muted);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.trick-winner-banner {
-  text-align: center;
-  margin: 0 auto var(--space-sm);
-  max-width: 520px;
-  padding: 0.5rem 0.75rem;
-  background: var(--warning-bg);
-  border: 1px solid var(--warning-border);
-  color: var(--warning-text);
-  border-radius: var(--radius-sm);
-  font-weight: 600;
+/* ---- Table ---- */
+.game-table {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(76px, 1fr) minmax(0, 2fr) minmax(76px, 1fr);
+  grid-template-rows: auto minmax(150px, 1fr) auto;
+  grid-template-areas:
+    '. top .'
+    'left center right'
+    '. bottom .';
+  gap: var(--space-2);
+  align-items: center;
+  justify-items: center;
+  padding: var(--space-3);
+  background: var(--gradient-felt);
+  border: 2px solid var(--border);
+  border-radius: 28px;
+  box-shadow: var(--shadow-3), inset 0 0 60px rgba(0, 0, 0, 0.35);
 }
 
-.contract-role,
-.contract-declarer {
-  font-weight: 500;
-  font-size: 0.95em;
-}
-
-
-
-@media (max-width: 768px) {
-
-  .game-table {
-
-    height: min(380px, 50vh);
-
-  }
-
-
-
-  .player-seat {
-
-    min-width: 80px;
-
-    padding: 0.5rem;
-
-    font-size: 0.8rem;
-
-  }
-
-
-
-  .bidding-actions {
-
-    flex-direction: column;
-
-  }
-
-
-
-  .bid-btn,
-
-  .pass-btn {
-
-    width: 100%;
-
-  }
-
-}
-
-.game-bid-error {
-  max-width: 960px;
-  margin: 0 auto var(--space-md);
-  padding: var(--space-md) var(--space-lg);
-  background: var(--error-bg);
-  color: var(--error-text);
-  border: 1px solid var(--error-border);
+.player-seat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 2px solid var(--border);
   border-radius: var(--radius-md);
+  text-align: center;
+  box-shadow: var(--shadow-1);
+}
+
+.player-top { grid-area: top; }
+.player-left { grid-area: left; }
+.player-right { grid-area: right; }
+.player-bottom { grid-area: bottom; }
+
+.player-seat.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+  animation: seat-pulse 1.6s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes seat-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 2px rgba(227, 179, 65, 0.5); }
+  50% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 9px rgba(227, 179, 65, 0); }
+}
+
+.player-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-cards {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-stack {
+  display: flex;
+  justify-content: center;
+  --card-w: 40px;
+}
+
+.card-stack .card-back {
+  width: 14px;
+  margin-left: -8px;
+}
+
+.card-stack .card-back:first-child {
+  margin-left: 0;
+}
+
+.seat-chip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px var(--space-2);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.turn-cue {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ---- Table center / trick ---- */
+.table-center {
+  grid-area: center;
+  width: 100%;
+  min-height: 150px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  font-weight: 600;
-}
-
-.game-bid-error-dismiss {
-  background: transparent;
-  border: none;
-  font-size: 1.25rem;
-  cursor: pointer;
-  color: var(--error-text);
-  line-height: 1;
-}
-
-.called-ace-hint {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--burgundy);
-}
-
-.reshuffle-hint {
-  margin-top: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
-  background: var(--warning-bg);
-  color: var(--warning-text);
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-
-.game-reconnecting {
-  max-width: 520px;
-  margin: 0 auto var(--space-sm);
-  padding: 0.5rem 0.75rem;
-  text-align: center;
-  background: var(--warning-bg);
-  border: 1px solid var(--warning-border);
-  color: var(--warning-text);
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-}
-
-.game-bid-error-dismiss:focus-visible,
-.contract-btn:focus-visible,
-.bid-btn:focus-visible,
-.pass-btn:focus-visible,
-.round-result-btn:focus-visible,
-.game-leave-btn:focus-visible {
-  outline: 2px solid var(--gold-accent);
-  outline-offset: 2px;
-}
-
-.contract-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.round-result-panel {
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-.table-center {
+  justify-content: center;
   overflow: hidden;
 }
 
-@media (max-width: 768px) {
-  .table-center {
-    width: 64%;
+.bidding-status {
+  text-align: center;
+  padding: var(--space-2);
+  background: rgba(8, 20, 15, 0.55);
+  border-radius: var(--radius-md);
+  width: 100%;
+}
+
+.bidding-status .current-bidder {
+  font-weight: 700;
+  margin-bottom: var(--space-1);
+}
+
+.bidding-status .highest-bid,
+.bidding-status .passes-count {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.table-center .trick-display {
+  --card-w: clamp(44px, 12vw, 64px);
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+}
+
+.table-center .trick-display .playing-card {
+  --cw: var(--card-w);
+  filter: none;
+  cursor: default;
+  margin-left: calc(var(--card-w) * -0.3);
+  animation: card-play 0.22s ease-out both;
+}
+
+.table-center .trick-display .playing-card:first-child {
+  margin-left: 0;
+}
+
+.table-center .trick-display .playing-card:nth-child(1) { transform: rotate(-4deg) translateY(4px); }
+.table-center .trick-display .playing-card:nth-child(2) { transform: rotate(3deg) translateY(-4px); }
+.table-center .trick-display .playing-card:nth-child(3) { transform: rotate(-2deg) translateY(5px); }
+.table-center .trick-display .playing-card:nth-child(4) { transform: rotate(4deg) translateY(-3px); }
+
+@keyframes card-play {
+  from { opacity: 0; translate: 0 -16px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.empty-trick {
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* ---- Hand ---- */
+.your-hand-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  box-shadow: var(--shadow-2);
+}
+
+.your-hand-section h3 {
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+/* ---- Bidding panel (bottom sheet; sits below the hand, never covers it) ---- */
+.bidding-panel {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-md) var(--radius-md);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-3);
+  animation: sheet-up 0.22s ease-out;
+}
+
+.bidding-panel h3 {
+  font-size: 1.15rem;
+  color: var(--accent);
+  margin-bottom: var(--space-3);
+}
+
+.contract-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.contract-btn {
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 600;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.contract-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.contract-btn.selected {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.contract-btn:disabled,
+.contract-btn.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.solo-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.solo-group > span {
+  flex-basis: 100%;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.solo-group .contract-btn.solo {
+  flex: 1 1 calc(50% - var(--space-2));
+  min-width: 0;
+}
+
+.called-ace-select {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  background: var(--surface);
+  border-radius: var(--radius-md);
+}
+
+.called-ace-select select {
+  flex: 1;
+  min-width: 140px;
+}
+
+.called-ace-hint {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--warning);
+}
+
+.bidding-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.bid-btn,
+.pass-btn {
+  width: 100%;
+  min-height: 48px;
+}
+
+/* ---- Round result ---- */
+.round-result-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--surface-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--space-4);
+}
+
+.round-result-panel {
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  max-width: 420px;
+  width: 100%;
+  max-height: 90dvh;
+  overflow-y: auto;
+  text-align: center;
+  box-shadow: var(--shadow-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.round-result-panel h2 {
+  color: var(--accent);
+  margin-bottom: var(--space-2);
+}
+
+.round-result-outcome {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--success);
+}
+
+.round-result-bonus {
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.round-result-contract {
+  font-weight: 600;
+}
+
+.round-result-players {
+  list-style: none;
+  margin: var(--space-2) 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.round-result-players li {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.round-result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+/* ---- Wider screens ---- */
+@media (min-width: 768px) {
+  .game-board {
+    padding: var(--space-5);
+    gap: var(--space-4);
   }
 
-  .table-center .playing-card {
-    width: 56px;
-    height: auto;
-    aspect-ratio: 76 / 108;
-  }
-
-  .trick-display {
-    gap: 4px;
+  .game-table {
+    grid-template-columns: minmax(150px, 1fr) minmax(0, 2fr) minmax(150px, 1fr);
+    grid-template-rows: auto minmax(220px, 1fr) auto;
+    padding: var(--space-5);
+    border-radius: 120px;
   }
 
   .player-seat {
-    min-width: 0;
-    max-width: 30%;
+    padding: var(--space-3) var(--space-4);
+    min-width: 140px;
   }
 
-  .player-seat.player-left { left: 4px; }
-  .player-seat.player-right { right: 4px; }
-
   .player-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 1rem;
+  }
+
+  .card-stack .card-back {
+    width: 20px;
+    margin-left: -12px;
+  }
+
+  .table-center .trick-display {
+    --card-w: 88px;
+  }
+
+  .bidding-actions {
+    flex-direction: row-reverse;
+  }
+
+  .bidding-actions > * {
+    flex: 1;
+  }
+
+  .solo-group .contract-btn.solo {
+    flex: 1;
+  }
+
+  .solo-group > span {
+    flex-basis: auto;
+    min-width: 120px;
+  }
+
+  .contract-options {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .contract-options > .contract-btn {
+    flex: 1 1 140px;
+  }
+
+  .contract-options > .solo-group {
+    flex-basis: 100%;
   }
 }

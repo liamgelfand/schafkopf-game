@@ -49,7 +49,8 @@
     "submit": "Absenden",
     "authenticationFailed": "Authentifizierung fehlgeschlagen",
     "errorOccurred": "Ein Fehler ist aufgetreten",
-    "noAccessToken": "Kein Zugriffstoken erhalten"
+    "noAccessToken": "Kein Zugriffstoken erhalten",
+    "fieldRequired": "Bitte dieses Feld ausfüllen"
   },
   "game": {
     "title": "Schafkopf",
@@ -124,7 +125,9 @@
     "playerPoints": "{{name}}: {{points}} Punkte ({{tricks}} Stiche)",
     "declarer": "Spieler: {{name}}",
     "partner": "Partner: {{name}}",
-    "partnerUnknown": "Partner: Besitzer des gerufenen Asses"
+    "partnerUnknown": "Partner: Besitzer des gerufenen Asses",
+    "yourTurnCue": "Du bist dran",
+    "scoreToggle": "Punkte"
   },
   "lobby": {
     "title": "Spiel-Lobby",
@@ -145,7 +148,15 @@
     "noRoomsAvailable": "Keine Räume verfügbar. Erstellen Sie einen, um zu beginnen!",
     "waitingForPlayer": "Warten auf Spieler...",
     "startGame": "Spiel starten",
-    "room": "Raum"
+    "room": "Raum",
+    "noOpenTables": "Keine offenen Tische. Erstelle einen oder spiele mit Bots.",
+    "createTable": "Tisch erstellen",
+    "host": "Gastgeber",
+    "seatsFilled": "{{filled}}/{{max}} Plätze",
+    "you": "Du",
+    "emptySeat": "Freier Platz",
+    "invite": "Mit Code einladen",
+    "needAllReady": "Alle vier Spieler müssen bereit sein"
   },
   "dashboard": {
     "title": "Startseite",

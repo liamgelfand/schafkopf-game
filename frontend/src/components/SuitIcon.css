@@ -1,6 +1,6 @@
 /* Bavarian suit colors — Gras is green, Schellen is gold (not red) */
-.suit-icon-eichel { color: var(--card-black); }
-.suit-icon-gras { color: var(--card-grass); }
+.suit-icon-eichel { color: var(--card-ink); }
+.suit-icon-gras { color: var(--card-green); }
 .suit-icon-herz { color: var(--card-red); }
 .suit-icon-schellen { color: var(--card-bell); }
 

@@ -296,30 +296,49 @@ function Lobby() {
         <div className="lobby-container">
           <LobbyNav />
           <h1>{t('lobby.gameRoom')}</h1>
-          {error && <div className="error-message">{error}</div>}
+          {error && <div className="error-message" role="alert">{error}</div>}
           
           <div className="room-players">
             <h3>{t('common.players')} ({currentRoom.players.length}/{currentRoom.max_players})</h3>
-            <div className="players-list">
-              {currentRoom.players.map((player) => (
-                <div key={player.user_id} className="player-item">
-                  <span>{player.username}</span>
-                  {player.ready ? (
-                    <span className="ready-badge">{t('common.ready')}</span>
-                  ) : (
-                    <span className="not-ready-badge">{t('common.notReady')}</span>
-                  )}
-                </div>
-              ))}
-              {Array.from({ length: currentRoom.max_players - currentRoom.players.length }).map((_, i) => (
-                <div key={`empty-${i}`} className="player-item empty">
-                  {t('lobby.waitingForPlayer')}
-                </div>
-              ))}
-            </div>
+            <ul className="seat-grid" aria-label={t('common.players')}>
+              {Array.from({ length: currentRoom.max_players }).map((_, i) => {
+                const player = currentRoom.players[i]
+                const pos = ['bottom', 'left', 'top', 'right'][i] ?? 'bottom'
+                if (!player) {
+                  return (
+                    <li key={`empty-${i}`} className={`seat-slot seat-${pos} empty`}>
+                      <span className="seat-name">{t('lobby.emptySeat')}</span>
+                      <span className="seat-status">
+                        {currentRoom.is_private && currentRoom.room_code
+                          ? t('lobby.invite')
+                          : t('lobby.waitingForPlayer')}
+                      </span>
+                    </li>
+                  )
+                }
+                const isMe = currentUser && player.user_id === currentUser.id
+                return (
+                  <li key={player.user_id} className={`seat-slot seat-${pos} ${player.ready ? 'is-ready' : ''}`}>
+                    <span className="seat-name">
+                      {player.username}
+                      {isMe && <span className="seat-me"> ({t('lobby.you')})</span>}
+                    </span>
+                    {player.user_id === currentRoom.creator_id && (
+                      <span className="seat-host">{t('lobby.host')}</span>
+                    )}
+                    {player.ready ? (
+                      <span className="ready-badge">{t('common.ready')}</span>
+                    ) : (
+                      <span className="not-ready-badge">{t('common.notReady')}</span>
+                    )}
+                  </li>
+                )
+              })}
+              <li className="seat-table" aria-hidden="true" />
+            </ul>
             {/* Debug info - remove in production */}
             {import.meta.env.MODE === 'development' && (
-              <div style={{ fontSize: '0.8rem', color: '#666', marginTop: '0.5rem' }}>
+              <div className="lobby-debug">
                 Debug: Creator ID: {currentRoom.creator_id}, Your ID: {currentUser?.id}, 
                 Is Creator: {isCreator ? t('common.yes') : t('common.no')}, 
                 All Ready: {allReady ? t('common.yes') : t('common.no')} 
@@ -358,14 +377,18 @@ function Lobby() {
               </button>
             )}
             
-            {isCreator && allReady && (
+            {isCreator && (
               <button 
                 onClick={startGameHandler} 
                 className="start-game-button"
-                disabled={loading}
+                disabled={loading || !allReady}
+                aria-describedby={allReady ? undefined : 'start-hint'}
               >
                 {loading ? t('common.starting') : t('lobby.startGame')}
               </button>
+            )}
+            {isCreator && !allReady && (
+              <p id="start-hint" className="start-hint">{t('lobby.needAllReady')}</p>
             )}
             
             <button onClick={leaveRoom} className="leave-button">
@@ -394,7 +417,7 @@ function Lobby() {
           </button>
           <button 
             onClick={() => createRoomHandler(true)} 
-            className="create-room-button private" 
+            className="create-room-button private btn-secondary" 
             disabled={loading}
           >
             {loading ? t('common.creating') : t('lobby.createPrivateRoom')}
@@ -416,6 +439,9 @@ function Lobby() {
               value={roomCodeInput}
               onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase())}
               className="room-code-input"
+              aria-label={t('lobby.enterRoomCode')}
+              autoComplete="off"
+              autoCapitalize="characters"
               maxLength={6}
               onKeyPress={(e) => {
                 if (e.key === 'Enter') {
@@ -433,30 +459,37 @@ function Lobby() {
           </div>
         )}
 
-        {error && <div className="error-message">{error}</div>}
+        {error && <div className="error-message" role="alert">{error}</div>}
         
         <div className="rooms-list">
           <h3>{t('lobby.availableRooms')}</h3>
           {rooms.length === 0 ? (
-            <p className="no-rooms">{t('lobby.noRoomsAvailable')}</p>
+            <p className="no-rooms">{t('lobby.noOpenTables')}</p>
           ) : (
-            rooms.map((room) => (
-              <div key={room.id} className="room-item">
-                <div className="room-info">
-                  <span className="room-name">{t('lobby.room')} {room.id.substring(0, 8)}</span>
-                  <span className="room-players-count">
-                    {room.players.length}/{room.max_players} {t('common.players')}
+            rooms.map((room) => {
+              const host = room.players.find((p) => p.user_id === room.creator_id)
+              const full = room.players.length >= room.max_players
+              return (
+                <div key={room.id} className="room-item">
+                  <div className="room-info">
+                    <span className="room-name">{host?.username ?? `${t('lobby.room')} ${room.id.substring(0, 8)}`}</span>
+                    <span className="room-meta">
+                      {t('lobby.host')} · {t('lobby.seatsFilled', { filled: room.players.length, max: room.max_players })}
+                    </span>
+                  </div>
+                  <span className="room-seats tabular" aria-hidden="true">
+                    {room.players.length}/{room.max_players}
                   </span>
+                  <button 
+                    onClick={() => joinRoomHandler(room.id)} 
+                    className="join-button"
+                    disabled={full || loading}
+                  >
+                    {t('common.join')}
+                  </button>
                 </div>
-                <button 
-                  onClick={() => joinRoomHandler(room.id)} 
-                  className="join-button"
-                  disabled={room.players.length >= room.max_players || loading}
-                >
-                  {t('common.join')}
-                </button>
-              </div>
-            ))
+              )
+            })
           )}
         </div>
       </div>

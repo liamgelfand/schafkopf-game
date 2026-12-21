@@ -1,71 +1,58 @@
 .card-hand-container {
   width: 100%;
+  container-type: inline-size;
 }
 
 .card-sort-controls {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-md);
-  padding: var(--space-sm) var(--space-md);
-  background: var(--surface-muted);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
 .card-sort-controls label {
-  font-weight: 600;
-  color: var(--ink);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }
 
 .sort-select {
-  padding: 0.4rem 0.75rem;
-  border: 2px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--card-cream);
-  font-size: 0.9rem;
+  width: auto;
+  min-height: var(--tap);
+  font-size: 1rem;
   cursor: pointer;
-  color: var(--ink);
-}
-
-.sort-select:focus {
-  outline: none;
-  border-color: var(--gold-accent);
 }
 
 .card-hand {
+  --card-w: clamp(52px, 15vw, 64px);
+  --gap: 6px;
+  /* shrink the step so that n cards always fit: (container - card_w) / (n - 1) */
+  --shrink: max(0px, calc((var(--n, 8) * var(--card-w) + (var(--n, 8) - 1) * var(--gap) - 100cqw) / max(var(--n, 8) - 1, 1)));
   display: flex;
-  gap: 6px;
   justify-content: center;
-  flex-wrap: wrap;
-  padding: var(--space-md) 0;
-  min-height: 120px;
   align-items: flex-end;
+  gap: var(--gap);
+  padding: var(--space-5) 0 var(--space-2);
+  min-height: calc(var(--card-w) * 1.5 + var(--space-5));
 }
 
-@media (min-width: 768px) {
-  .card-hand {
-    gap: 10px;
-  }
-}
-
-.card-hand .playing-card.disabled {
-  opacity: 0.65;
+.card-hand .playing-card + .playing-card {
+  margin-left: calc(var(--shrink) * -1);
 }
 
 .card-hand .playing-card {
   flex-shrink: 0;
 }
 
-@media (max-width: 480px) {
+@media (min-width: 768px) {
   .card-hand {
-    gap: 4px;
+    --card-w: 92px;
+    --gap: 10px;
   }
+}
 
-  .card-hand .playing-card {
-    width: 62px;
-    height: auto;
-    aspect-ratio: 76 / 108;
+@media (min-width: 1100px) {
+  .card-hand {
+    --card-w: 100px;
   }
 }

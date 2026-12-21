@@ -69,7 +69,7 @@ function CardHand({
           </select>
         </div>
       )}
-      <div className="card-hand">
+      <div className="card-hand" style={{ ['--n' as string]: displayCards.length } as React.CSSProperties}>
         {displayCards.map((card) => (
           <Card
             key={`${card.suit}-${card.rank}`}

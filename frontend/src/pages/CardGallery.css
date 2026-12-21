@@ -1,18 +1,17 @@
 .card-gallery-page {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 2rem 1.5rem 4rem;
+  padding: var(--space-6) var(--space-4) var(--space-7);
 }
 
 .card-gallery-header {
   text-align: center;
-  margin-bottom: 2.5rem;
+  margin-bottom: var(--space-6);
 }
 
 .card-gallery-header h1 {
-  font-family: var(--font-display);
-  color: var(--wood-dark);
-  margin-bottom: 0.5rem;
+  color: var(--accent);
+  margin-bottom: var(--space-2);
 }
 
 .card-gallery-header p {
@@ -21,23 +20,22 @@
 
 .card-gallery-grid-section h2,
 .card-gallery-suit-row h3 {
-  font-family: var(--font-display);
-  color: var(--wood-dark);
-  margin-bottom: 1rem;
+  color: var(--text);
+  margin-bottom: var(--space-4);
 }
 
 .card-gallery-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  gap: 1.25rem 1rem;
-  margin-bottom: 3rem;
+  gap: var(--space-5) var(--space-4);
+  margin-bottom: var(--space-7);
 }
 
 .card-gallery-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .card-gallery-label {
@@ -49,12 +47,18 @@
 .card-gallery-suits {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: var(--space-6);
 }
 
 .card-gallery-suit-cards {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-3);
   justify-content: center;
+}
+
+/* Gallery cards are display-only: do not dim them like illegal plays */
+.card-gallery-page .playing-card.disabled {
+  filter: none;
+  cursor: default;
 }

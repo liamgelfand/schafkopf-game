@@ -1,49 +1,45 @@
 .profile-page {
-  min-height: 100vh;
-  padding: 2rem;
+  min-height: calc(100dvh - 60px);
+  padding: var(--space-6) var(--space-4);
   display: flex;
   justify-content: center;
 }
 
 .profile-container {
-  max-width: 800px;
   width: 100%;
-  background: var(--surface-panel);
-  padding: 2rem;
-  border-radius: 20px;
-  box-shadow: var(--shadow-panel);
-  border: 1px solid var(--border-subtle);
+  max-width: 720px;
+  height: fit-content;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+  padding: var(--space-6);
 }
 
 .profile-container h1 {
-  font-family: var(--font-display);
-  color: var(--gold-accent);
-  margin-bottom: 2rem;
-  text-align: center;
-  font-size: 2.5rem;
+  color: var(--accent);
+  font-size: 2rem;
+  margin-bottom: var(--space-5);
 }
 
 .profile-header {
   display: flex;
   align-items: center;
-  gap: 2rem;
-  padding: 2rem;
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  border-radius: 16px;
-  margin-bottom: 2rem;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  margin-bottom: var(--space-5);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .avatar-large {
-  width: 100px;
-  height: 100px;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
   border-radius: 50%;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--gold-accent) 0%, var(--wood-rail) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  border: 2px solid var(--accent);
 }
 
 .avatar-large img {
@@ -58,142 +54,68 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-size: 2.5rem;
+  background: var(--felt-light);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 2rem;
   font-weight: 700;
 }
 
 .profile-info h2 {
-  color: #333;
-  margin: 0 0 0.5rem 0;
-  font-size: 2rem;
+  font-size: 1.4rem;
+  overflow-wrap: anywhere;
 }
 
 .profile-email {
-  color: #666;
-  margin: 0;
-  font-size: 1rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 
 .profile-sections {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  margin-bottom: 2rem;
+  gap: var(--space-5);
 }
 
 .profile-section {
-  background: #f8f9fa;
-  padding: 1.5rem;
-  border-radius: 12px;
+  padding: var(--space-5);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .profile-section h3 {
-  color: var(--gold-accent);
-  margin: 0 0 1rem 0;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
+  margin-bottom: var(--space-4);
 }
 
 .settings-list {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .setting-item {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 6px;
 }
 
-.setting-item label {
-  font-weight: 600;
-  color: #333;
-  font-size: 0.9rem;
-}
-
-.setting-item input,
-.setting-item select {
-  padding: 0.75rem 1rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  font-size: 1rem;
-  transition: border-color 0.3s ease;
-}
-
-.setting-item input:focus,
-.setting-item select:focus {
-  outline: none;
-  border-color: var(--gold-accent);
-}
-
-.setting-item input:disabled {
-  background: #f0f0f0;
-  cursor: not-allowed;
-}
-
-.setting-item input[type="checkbox"] {
-  width: auto;
-  cursor: pointer;
+.setting-item input[type='checkbox'] {
+  align-self: flex-start;
 }
 
 .profile-actions {
   display: flex;
-  gap: 1rem;
-  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
 }
 
-.profile-button {
-  flex: 1;
-  padding: 1rem 2rem;
-  background: linear-gradient(135deg, var(--gold-accent) 0%, var(--wood-rail) 100%);
-  color: white;
-  text-decoration: none;
-  border: none;
-  border-radius: 12px;
-  font-size: 1.1rem;
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 6px rgba(102, 126, 234, 0.3);
+.profile-actions > * {
+  flex: 1 1 200px;
 }
 
-.profile-button:hover {
-  background: linear-gradient(135deg, var(--gold-dark) 0%, var(--burgundy-dark) 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+.profile-button:visited {
+  color: var(--on-accent);
 }
-
-.profile-button.logout {
-  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-}
-
-.profile-button.logout:hover {
-  background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
-}
-
-.back-link {
-  display: block;
-  width: 100%;
-  max-width: 550px;
-  margin: 0 auto;
-  padding: 1.2rem 2.5rem;
-  background: linear-gradient(135deg, var(--gold-accent) 0%, var(--wood-rail) 100%);
-  color: white !important;
-  text-decoration: none;
-  border-radius: 12px;
-  font-size: 1.15rem;
-  font-weight: 600;
-  text-align: center;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 6px rgba(102, 126, 234, 0.3);
-}
-
-.back-link:hover {
-  background: linear-gradient(135deg, var(--gold-dark) 0%, var(--burgundy-dark) 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
-  color: white !important;
-}
-
