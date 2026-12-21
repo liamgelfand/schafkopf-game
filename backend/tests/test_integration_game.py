@@ -1,4 +1,5 @@
 """Integration tests for game logic"""
+from app.game_logic.contracts import get_callable_ace_suits
 import pytest
 from app.models.game import Game
 from app.models.card import Suit, Rank, Card
@@ -20,12 +21,7 @@ class TestGameIntegration:
         
         # Bidding phase
         player0 = game.players[0]
-        ace_not_in_hand = None
-        for suit in [Suit.EICHEL, Suit.GRAS, Suit.HERZ, Suit.SCHELLEN]:
-            has_ace = any(card.suit == suit and card.rank.value == "Ace" for card in player0.hand)
-            if not has_ace:
-                ace_not_in_hand = suit
-                break
+        ace_not_in_hand = (get_callable_ace_suits(player0.hand) or [None])[0]
         
         if ace_not_in_hand:
             game.make_bid(0, "Rufer", None, ace_not_in_hand)
@@ -55,12 +51,7 @@ class TestGameIntegration:
         # Sequence: Rufer -> Wenz -> Suited Wenz -> Solo
         # Find an ace NOT in player 0's hand
         player0 = game.players[0]
-        ace_not_in_hand = None
-        for suit in [Suit.EICHEL, Suit.GRAS, Suit.HERZ, Suit.SCHELLEN]:
-            has_ace = any(card.suit == suit and card.rank.value == "Ace" for card in player0.hand)
-            if not has_ace:
-                ace_not_in_hand = suit
-                break
+        ace_not_in_hand = (get_callable_ace_suits(player0.hand) or [None])[0]
         
         if ace_not_in_hand:
             # Player 0: Rufer

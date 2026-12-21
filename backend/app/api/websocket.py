@@ -825,7 +825,10 @@ async def _process_ai_turns_inner(game_id: str):
 
         await asyncio.sleep(0.4)
         led_card = game.current_trick[0] if game.current_trick else None
-        card = ai_choose_card(current, led_card, game.contract_type, game.trump_suit)
+        card = ai_choose_card(
+            current, led_card, game.contract_type, game.trump_suit,
+            game.called_ace_suit if game.contract_type == "Rufer" else None,
+        )
         if card is None:
             return
 

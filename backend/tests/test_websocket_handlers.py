@@ -3,7 +3,7 @@ import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 from app.api.websocket import ConnectionManager, handle_get_state, handle_select_contract, handle_pass, manager
 from app.models.game import Game
-from app.models.card import Suit
+from app.models.card import Suit, Rank, Card
 
 @pytest.fixture
 def mock_manager():
@@ -65,13 +65,8 @@ async def test_handle_select_contract(mock_manager, mock_game):
     
     # Find an ace not in player's hand
     player = mock_game.players[0]
-    ace_not_in_hand = None
-    for suit in [Suit.EICHEL, Suit.GRAS, Suit.HERZ, Suit.SCHELLEN]:
-        has_ace = any(card.suit == suit and card.rank.value == "Ace" for card in player.hand)
-        if not has_ace:
-            ace_not_in_hand = suit.value
-            break
-    
+    player.hand = [c for c in player.hand if c.suit != Suit.EICHEL][:7] + [Card(Suit.EICHEL, Rank.SEVEN)]
+    ace_not_in_hand = Suit.EICHEL.value
     if ace_not_in_hand:
         message["called_ace"] = ace_not_in_hand
         # Patch the global manager

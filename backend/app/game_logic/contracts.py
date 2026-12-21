@@ -2,6 +2,26 @@ from typing import List, Optional
 from app.models.card import Suit
 from app.models.player import Player
 
+def get_callable_ace_suits(hand: List) -> List[Suit]:
+    """
+    Suits whose Ace a player may call in a Rufer: never Herz (trump), never a suit
+    whose Ace is in hand, and the hand must hold at least one plain (non-trump,
+    non-Ace) card of that suit.
+    """
+    from app.models.card import Rank
+
+    callable_suits = []
+    for suit in (Suit.EICHEL, Suit.GRAS, Suit.SCHELLEN):
+        if any(c.suit == suit and c.rank == Rank.ACE for c in hand):
+            continue
+        if any(
+            c.suit == suit and c.rank not in (Rank.ACE, Rank.OBER, Rank.UNTER)
+            for c in hand
+        ):
+            callable_suits.append(suit)
+    return callable_suits
+
+
 class Contract:
     """Base class for game contracts"""
     

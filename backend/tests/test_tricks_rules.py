@@ -50,9 +50,8 @@ class TestRuferTrumpFollow:
         ])
         led = Card(Suit.EICHEL, Rank.SEVEN)
         valid = get_valid_plays(player, led, "Rufer")
-        assert Card(Suit.EICHEL, Rank.OBER) in valid
-        assert Card(Suit.EICHEL, Rank.SEVEN) in valid
-        assert Card(Suit.GRAS, Rank.ACE) not in valid
+        # Ober is trump, not an Eichel suit card: only the Seven follows
+        assert valid == [Card(Suit.EICHEL, Rank.SEVEN)]
 
 
 class TestTrumpRanking:
@@ -128,10 +127,8 @@ class TestBiddingAfterBid:
         game.deal_cards()
         game.current_bidder_index = 0
 
-        ace_suit = next(
-            s for s in Suit
-            if not any(c.suit == s and c.rank == Rank.ACE for c in game.players[0].hand)
-        )
+        game.players[0].hand[0] = Card(Suit.EICHEL, Rank.SEVEN)
+        ace_suit = Suit.EICHEL
         game.make_bid(0, "Rufer", None, ace_suit)
         assert game.current_bidder_index == 1
 
