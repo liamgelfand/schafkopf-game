@@ -40,8 +40,8 @@ def calculate_round_score(
     # Determine win/loss
     won = team_points >= 61
     
-    # Schneider: winners reach 91+; the losing declarer team stays at 30 or less
-    schneider = team_points >= 91 if won else team_points <= 30
+    # Schneider: the losing side has 30 points or fewer (so winners have 90+)
+    schneider = team_points >= 90 if won else team_points <= 30
 
     # Schwarz: winners took all 8 tricks; the losing declarer team took none
     declarer_tricks = len(declarer.tricks_won)

@@ -253,7 +253,8 @@ def test_loss_schneider_and_schwarz():
 
 def test_win_schneider_boundaries():
     c = SoloContract(0, Suit.EICHEL)
-    assert not _scored(c, 90, 6)["schneider"]
+    assert not _scored(c, 89, 6)["schneider"]
+    assert _scored(c, 90, 6)["schneider"]
     assert _scored(c, 91, 6)["schneider"]
     assert not _scored(c, 60, 4)["won"]
     assert _scored(c, 61, 4)["won"]

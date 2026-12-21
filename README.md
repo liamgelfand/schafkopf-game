@@ -128,7 +128,7 @@ See the in-game tutorial for complete rules. Key points:
 - 4 players, 32-card deck (German suits)
 - Goal: Score at least 61 out of 120 points
 - Three contract types: Rufer, Wenz, Solo
-- Special scoring: Schneider (91+ points), Schwarz (all tricks)
+- Special scoring: Schneider (90+ points, i.e. the losing side has 30 or fewer), Schwarz (all tricks)
 
 ## Development Status
 
