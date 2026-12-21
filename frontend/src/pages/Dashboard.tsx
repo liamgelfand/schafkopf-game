@@ -3,12 +3,14 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import SettingsSidebar from '../components/SettingsSidebar'
 import { listRooms, createRoom, startPracticeGame } from '../game/api'
+import SignUpPrompt from '../components/SignUpPrompt'
+import { isGuestSession } from '../game/session'
 import './Dashboard.css'
 
 interface GameRoom {
   id: string
-  creator_id: number
-  players: Array<{ user_id: number; username: string; ready: boolean }>
+  creator_id: number | string
+  players: Array<{ user_id: number | string; username: string; ready: boolean }>
   status: 'waiting' | 'starting' | 'in_progress'
   max_players: number
 }
@@ -19,6 +21,7 @@ function Dashboard() {
   const [showSettings, setShowSettings] = useState(false)
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+  const isGuest = isGuestSession()
 
   useEffect(() => {
     const token = localStorage.getItem('token')
@@ -166,14 +169,20 @@ function Dashboard() {
           <section className="dashboard-stats">
             <h2>{t('dashboard.quickLinks')}</h2>
             <div className="quick-links">
-              <Link to="/profile" className="link-card">
-                <h3>{t('common.profile')}</h3>
-                <p>{t('dashboard.viewProfile')}</p>
-              </Link>
-              <Link to="/stats" className="link-card">
-                <h3>{t('common.stats')}</h3>
-                <p>{t('dashboard.viewStats')}</p>
-              </Link>
+              {isGuest ? (
+                <SignUpPrompt />
+              ) : (
+                <>
+                  <Link to="/profile" className="link-card">
+                    <h3>{t('common.profile')}</h3>
+                    <p>{t('dashboard.viewProfile')}</p>
+                  </Link>
+                  <Link to="/stats" className="link-card">
+                    <h3>{t('common.stats')}</h3>
+                    <p>{t('dashboard.viewStats')}</p>
+                  </Link>
+                </>
+              )}
               <Link to="/tutorial" className="link-card">
                 <h3>{t('common.tutorial')}</h3>
                 <p>{t('dashboard.learnToPlay')}</p>

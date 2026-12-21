@@ -671,8 +671,8 @@ async def handle_round_complete(game_id: str):
 
             for player_index, username in enumerate(usernames):
                 user_id = user_id_map.get(username)
-                if not user_id:
-                    # AI / practice bots have no DB user
+                if not user_id or not isinstance(user_id, int):
+                    # AI / practice bots and guests have no DB user
                     print(f"Warning: Could not find user_id for username {username}")
                     continue
                 user = db.query(User).filter(User.id == user_id).first()

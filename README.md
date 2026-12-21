@@ -118,6 +118,10 @@ The app now includes secure user authentication:
 - **Login**: Authenticate with username and password
 - **JWT Tokens**: Secure token-based authentication
 - **User Stats**: Statistics are tied to user accounts
+- **Guest play**: Click "Play as guest" on `/login` (optional display name) to play without an account.
+  `POST /api/auth/guest` issues a signed JWT (`sub` = `guest:<uuid>`, plus a display name; a random `#xxxxxx` suffix keeps names unique, and `#` is reserved so registered usernames cannot contain it). No database row is created.
+  Guests can create/join rooms, play practice games and use WebSockets, but `/api/auth/me`, stats, history and profile require a real account,
+  and guest games are not recorded. Guest sessions are stored in `localStorage` like regular tokens (24h expiry). Uses the existing `SECRET_KEY`; no new env vars or schema changes.
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for production deployment details.
 

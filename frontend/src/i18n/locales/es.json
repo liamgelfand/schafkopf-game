@@ -271,5 +271,15 @@
     "trump9": "As, Diez, Rey, 9, 8, 7 de Corazones (solo en Rufer)",
     "playNow": "Jugar ahora",
     "goHome": "Inicio"
+  },
+  "guest": {
+    "badge": "Invitado",
+    "signUp": "Regístrate",
+    "signUpToSave": "Regístrate para guardar tus estadísticas",
+    "playAsGuest": "Jugar como invitado",
+    "guestName": "Nombre visible (opcional)",
+    "guestHint": "No necesitas cuenta. Las estadísticas no se guardan.",
+    "or": "o",
+    "failed": "No se pudo iniciar la sesión de invitado"
   }
 }

@@ -1,4 +1,4 @@
-from typing import List, Optional, Dict
+from typing import List, Optional, Dict, Union
 from datetime import datetime
 from app.models.game import Game
 from app.models.player import Player
@@ -18,7 +18,7 @@ class GameRoom:
         self.is_private = is_private
         self.room_code = room_code
     
-    def add_player(self, user_id: int, username: str) -> bool:
+    def add_player(self, user_id: Union[int, str], username: str) -> bool:
         """Add a player to the room"""
         if len(self.players) >= self.max_players:
             return False
@@ -34,11 +34,11 @@ class GameRoom:
         })
         return True
     
-    def remove_player(self, user_id: int):
+    def remove_player(self, user_id: Union[int, str]):
         """Remove a player from the room"""
         self.players = [p for p in self.players if p["user_id"] != user_id]
     
-    def set_player_ready(self, user_id: int, ready: bool):
+    def set_player_ready(self, user_id: Union[int, str], ready: bool):
         """Set player ready status"""
         for player in self.players:
             if player["user_id"] == user_id:
