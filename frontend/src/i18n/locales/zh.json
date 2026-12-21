@@ -231,5 +231,15 @@
     "trump9": "红心 A、10、K、9、8、7（仅 Rufer）",
     "playNow": "立即游戏",
     "goHome": "首页"
+  },
+  "guest": {
+    "badge": "访客",
+    "signUp": "注册",
+    "signUpToSave": "注册以保存统计数据",
+    "playAsGuest": "以访客身份游戏",
+    "guestName": "显示名称（可选）",
+    "guestHint": "无需账号，统计数据不会保存。",
+    "or": "或",
+    "failed": "无法开始访客会话"
   }
 }

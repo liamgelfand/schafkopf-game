@@ -16,7 +16,30 @@ function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [guestName, setGuestName] = useState('')
   const navigate = useNavigate()
+
+  const handleGuest = async () => {
+    setError('')
+    setLoading(true)
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/guest`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ display_name: guestName.trim() || null }),
+      })
+      const data = await response.json()
+      if (!response.ok || !data.access_token) {
+        throw new Error(data.detail || t('guest.failed'))
+      }
+      localStorage.setItem('token', data.access_token)
+      navigate('/')
+    } catch (err: any) {
+      setError(err.message || t('guest.failed'))
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -65,6 +88,28 @@ function Login() {
     <div className="login-page">
       <div className="login-container">
         <h1>{t('login.title')}</h1>
+        <div className="guest-section">
+          <div className="form-group">
+            <label htmlFor="guest-name">{t('guest.guestName')}</label>
+            <input
+              id="guest-name"
+              type="text"
+              value={guestName}
+              onChange={(e) => setGuestName(e.target.value)}
+              maxLength={20}
+            />
+          </div>
+          <button
+            type="button"
+            className="submit-button guest-button"
+            onClick={handleGuest}
+            disabled={loading}
+          >
+            {t('guest.playAsGuest')}
+          </button>
+          <p className="guest-hint">{t('guest.guestHint')}</p>
+          <div className="guest-divider">{t('guest.or')}</div>
+        </div>
         <div className="auth-tabs">
           <button
             className={isLogin ? 'active' : ''}

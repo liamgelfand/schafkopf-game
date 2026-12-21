@@ -1,3 +1,4 @@
+import { getSession } from '../game/session'
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -5,14 +6,14 @@ import { createRoom, listRooms, joinRoom, joinRoomByCode, setReady, startGame, g
 import './Lobby.css'
 
 interface Player {
-  user_id: number
+  user_id: number | string
   username: string
   ready: boolean
 }
 
 interface GameRoom {
   id: string
-  creator_id: number
+  creator_id: number | string
   players: Player[]
   max_players: number
   status: 'waiting' | 'starting' | 'in_progress'
@@ -22,7 +23,7 @@ interface GameRoom {
 }
 
 interface CurrentUser {
-  id: number
+  id: number | string
   username: string
   email: string
 }
@@ -81,6 +82,13 @@ function Lobby() {
   const loadCurrentUser = async () => {
     const token = localStorage.getItem('token')
     if (!token) return
+
+    const session = getSession()
+    if (session?.isGuest) {
+      // Guests have no /auth/me; identity comes from the signed token
+      setCurrentUser({ id: session.id, username: session.username, email: '' })
+      return
+    }
 
     try {
       const response = await fetch('/api/auth/me', {

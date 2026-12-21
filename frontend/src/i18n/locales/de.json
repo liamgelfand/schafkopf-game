@@ -248,5 +248,15 @@
     "trump9": "Herz Ass, Zehn, König, 9, 8, 7 (nur bei Rufer)",
     "playNow": "Jetzt spielen",
     "goHome": "Startseite"
+  },
+  "guest": {
+    "badge": "Gast",
+    "signUp": "Registrieren",
+    "signUpToSave": "Registriere dich, um Statistiken zu speichern",
+    "playAsGuest": "Als Gast spielen",
+    "guestName": "Anzeigename (optional)",
+    "guestHint": "Kein Konto nötig. Statistiken werden nicht gespeichert.",
+    "or": "oder",
+    "failed": "Gastsitzung konnte nicht gestartet werden"
   }
 }

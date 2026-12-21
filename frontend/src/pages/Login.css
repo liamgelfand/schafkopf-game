@@ -113,3 +113,24 @@
   border-color: var(--gold-accent);
   color: var(--ink) !important;
 }
+
+.guest-section {
+  margin-bottom: 1.5rem;
+}
+
+.guest-button {
+  width: 100%;
+  font-size: 1.1rem;
+}
+
+.guest-hint {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  text-align: center;
+}
+
+.guest-divider {
+  text-align: center;
+  margin-top: 1rem;
+  opacity: 0.7;
+}

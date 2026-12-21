@@ -1,14 +1,16 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Union
 import uuid
 from app.database.database import get_db
 from app.database.models import User
-from app.auth.security import get_current_active_user
+from app.auth.security import Guest, get_current_player
 from app.models.room import GameRoom
 from app.api.websocket import manager
 from pydantic import BaseModel
 from app.models.game import Game
+
+Player = Union[User, Guest]
 
 router = APIRouter(prefix="/rooms", tags=["rooms"])
 
@@ -28,7 +30,7 @@ rooms: dict[str, GameRoom] = {}
 @router.post("/create")
 async def create_room(
     request: CreateRoomRequest,
-    current_user: User = Depends(get_current_active_user),
+    current_user: Player = Depends(get_current_player),
     db: Session = Depends(get_db)
 ):
     """Create a new game room"""
@@ -50,7 +52,7 @@ async def create_room(
 
 @router.get("/list")
 async def list_rooms(
-    current_user: User = Depends(get_current_active_user)
+    current_user: Player = Depends(get_current_player)
 ):
     """List all available rooms"""
     # Clean up empty rooms first
@@ -79,7 +81,7 @@ async def list_rooms(
 @router.post("/{room_id}/join")
 async def join_room(
     room_id: str,
-    current_user: User = Depends(get_current_active_user),
+    current_user: Player = Depends(get_current_player),
     db: Session = Depends(get_db)
 ):
     """Join a game room"""
@@ -96,6 +98,9 @@ async def join_room(
         # Player already in room, just return current room state
         return room.to_dict()
     
+    if any(p["username"] == current_user.username for p in room.players):
+        raise HTTPException(status_code=400, detail="Name already taken in this room")
+
     if not room.add_player(current_user.id, current_user.username):
         raise HTTPException(status_code=400, detail="Cannot join room (room is full)")
     
@@ -104,7 +109,7 @@ async def join_room(
 @router.post("/{room_id}/leave")
 async def leave_room(
     room_id: str,
-    current_user: User = Depends(get_current_active_user)
+    current_user: Player = Depends(get_current_player)
 ):
     """Leave a game room"""
     if room_id not in rooms:
@@ -143,7 +148,7 @@ async def leave_room(
 async def set_ready(
     room_id: str,
     request: ReadyRequest,
-    current_user: User = Depends(get_current_active_user)
+    current_user: Player = Depends(get_current_player)
 ):
     """Set player ready status and auto-start if all ready"""
     if room_id not in rooms:
@@ -220,7 +225,7 @@ async def set_ready(
 @router.post("/{room_id}/start")
 async def start_game(
     room_id: str,
-    current_user: User = Depends(get_current_active_user)
+    current_user: Player = Depends(get_current_player)
 ):
     """Start the game (only if all players ready)"""
     if room_id not in rooms:
@@ -297,7 +302,7 @@ async def start_game(
 @router.get("/{room_id}")
 async def get_room(
     room_id: str,
-    current_user: User = Depends(get_current_active_user)
+    current_user: Player = Depends(get_current_player)
 ):
     """Get room information"""
     if room_id not in rooms:
@@ -308,7 +313,7 @@ async def get_room(
 @router.post("/join-by-code")
 async def join_by_code(
     request: dict,
-    current_user: User = Depends(get_current_active_user)
+    current_user: Player = Depends(get_current_player)
 ):
     """Join a room by room code"""
     room_code = request.get("room_code", "").upper().strip()
@@ -334,6 +339,9 @@ async def join_by_code(
         # Player already in room, just return current room state
         return room.to_dict()
     
+    if any(p["username"] == current_user.username for p in room.players):
+        raise HTTPException(status_code=400, detail="Name already taken in this room")
+
     if not room.add_player(current_user.id, current_user.username):
         raise HTTPException(status_code=400, detail="Cannot join room (room is full)")
     
@@ -342,7 +350,7 @@ async def join_by_code(
 
 @router.post("/practice")
 async def start_practice(
-    current_user: User = Depends(get_current_active_user),
+    current_user: Player = Depends(get_current_player),
 ):
     """Start a practice game vs 3 AI bots."""
     room_id = str(uuid.uuid4())

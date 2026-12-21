@@ -36,28 +36,18 @@ async def websocket_route(websocket: WebSocket, game_id: str):
     query_params = dict(websocket.query_params)
     token = query_params.get("token", "")
     
-    # Extract username from token (token uses username as "sub")
-    username = "unknown"  # Default
-    if token:
-        try:
-            from jose import jwt
-            import os
-            SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key-change-in-production")
-            payload = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
-            username = payload.get("sub", "unknown")
-            if not username:
-                await websocket.close(code=1008, reason="Invalid token")
-                return
-        except Exception as e:
-            print(f"Token decode error: {e}")
-            await websocket.close(code=1008, reason="Invalid token")
-            return
-    else:
+    if not token:
         await websocket.close(code=1008, reason="No token provided")
         return
-    
-    user_id = username  # Use username as user_id since that's what's in the token
-    
+
+    # Real users: token "sub" is the username. Guests: signed display name.
+    from app.auth.security import decode_player_token, Guest
+    identity = decode_player_token(token)
+    if identity is None:
+        await websocket.close(code=1008, reason="Invalid token")
+        return
+    user_id = identity.username if isinstance(identity, Guest) else identity
+
     await websocket_endpoint(websocket, game_id, user_id)
 
 @app.get("/")

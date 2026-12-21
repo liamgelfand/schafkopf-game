@@ -262,5 +262,15 @@
     "trump9": "Herz Ace, Ten, King, 9, 8, 7 (in Rufer only)",
     "playNow": "Play Now",
     "goHome": "Home"
+  },
+  "guest": {
+    "badge": "Guest",
+    "signUp": "Sign up",
+    "signUpToSave": "Sign up to save stats",
+    "playAsGuest": "Play as guest",
+    "guestName": "Display name (optional)",
+    "guestHint": "No account needed. Stats are not saved.",
+    "or": "or",
+    "failed": "Could not start guest session"
   }
 }

@@ -1,4 +1,5 @@
 from datetime import timedelta
+from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -10,6 +11,9 @@ from app.auth.security import (
     get_password_hash,
     create_access_token,
     get_current_active_user,
+    sanitize_guest_name,
+    GUEST_NAME_SEPARATOR,
+    create_guest_token,
     ACCESS_TOKEN_EXPIRE_MINUTES
 )
 
@@ -33,9 +37,29 @@ class Token(BaseModel):
     access_token: str
     token_type: str
 
+class GuestRequest(BaseModel):
+    display_name: Optional[str] = None
+
+class GuestToken(Token):
+    username: str
+    is_guest: bool = True
+
+@router.post("/guest", response_model=GuestToken)
+async def guest_login(request: GuestRequest = GuestRequest()):
+    """Issue a signed guest token. No DB row is created."""
+    name = sanitize_guest_name(request.display_name)
+    return GuestToken(access_token=create_guest_token(name), token_type="bearer", username=name)
+
 @router.post("/register", response_model=Token, status_code=status.HTTP_201_CREATED)
 async def register(user_data: UserCreate, db: Session = Depends(get_db)):
     """Register a new user and return access token (auto-login)"""
+    # Reserve the guest-name namespace so a user can't impersonate a guest
+    if GUEST_NAME_SEPARATOR in user_data.username:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Username may not contain '{GUEST_NAME_SEPARATOR}'"
+        )
+
     # Check if username exists
     db_user = db.query(User).filter(User.username == user_data.username).first()
     if db_user:

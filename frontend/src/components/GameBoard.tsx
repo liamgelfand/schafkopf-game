@@ -1,3 +1,4 @@
+import { getSession } from '../game/session'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -111,8 +112,7 @@ function GameBoard() {
     }
 
     try {
-      const payload = JSON.parse(atob(token.split('.')[1]))
-      userIdRef.current = payload.sub || 'unknown'
+      userIdRef.current = getSession()?.username || 'unknown'
     } catch {
       userIdRef.current = 'unknown'
     }

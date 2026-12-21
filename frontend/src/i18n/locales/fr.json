@@ -231,5 +231,15 @@
     "trump9": "As, Dix, Roi, 9, 8, 7 de Cœur (Rufer uniquement)",
     "playNow": "Jouer maintenant",
     "goHome": "Accueil"
+  },
+  "guest": {
+    "badge": "Invité",
+    "signUp": "S'inscrire",
+    "signUpToSave": "Inscrivez-vous pour sauvegarder vos statistiques",
+    "playAsGuest": "Jouer en invité",
+    "guestName": "Nom affiché (facultatif)",
+    "guestHint": "Aucun compte requis. Les statistiques ne sont pas sauvegardées.",
+    "or": "ou",
+    "failed": "Impossible de démarrer la session invité"
   }
 }
