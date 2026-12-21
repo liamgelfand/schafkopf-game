@@ -44,6 +44,9 @@ export class GameWebSocket {
 
     this.ws.onopen = () => {
       console.log('WebSocket connected, requesting initial game state')
+      if (this.reconnectAttempts > 0) {
+        this.onMessageCallback?.({ type: 'connection_restored' })
+      }
       this.reconnectAttempts = 0
       setTimeout(() => {
         this.send({ type: 'get_state' })
@@ -51,10 +54,14 @@ export class GameWebSocket {
     }
 
     this.ws.onmessage = (event) => {
-      const message = JSON.parse(event.data)
-      if (this.onMessageCallback) {
-        this.onMessageCallback(message)
+      let message: any
+      try {
+        message = JSON.parse(event.data)
+      } catch (err) {
+        console.error('Ignoring malformed WebSocket message:', err)
+        return
       }
+      this.onMessageCallback?.(message)
     }
 
     this.ws.onerror = (error) => {
@@ -75,6 +82,7 @@ export class GameWebSocket {
       if (this.onMessageCallback) {
         this.onMessageCallback({
           type: 'error',
+          code: 'connection_lost',
           message: 'Connection lost. Please refresh or return to the lobby.',
           recoverable: false,
         })
@@ -84,6 +92,7 @@ export class GameWebSocket {
     const delay = Math.min(1000 * 2 ** this.reconnectAttempts, 15000)
     this.reconnectAttempts += 1
     console.log(`Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts})`)
+    this.onMessageCallback?.({ type: 'connection_lost', attempt: this.reconnectAttempts })
     this.reconnectTimer = setTimeout(() => this.openSocket(), delay)
   }
 

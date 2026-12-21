@@ -875,3 +875,69 @@
   font-weight: 600;
 }
 
+
+.game-reconnecting {
+  max-width: 520px;
+  margin: 0 auto var(--space-sm);
+  padding: 0.5rem 0.75rem;
+  text-align: center;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning-text);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.game-bid-error-dismiss:focus-visible,
+.contract-btn:focus-visible,
+.bid-btn:focus-visible,
+.pass-btn:focus-visible,
+.round-result-btn:focus-visible,
+.game-leave-btn:focus-visible {
+  outline: 2px solid var(--gold-accent);
+  outline-offset: 2px;
+}
+
+.contract-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.round-result-panel {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.table-center {
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .table-center {
+    width: 64%;
+  }
+
+  .table-center .playing-card {
+    width: 56px;
+    height: auto;
+    aspect-ratio: 76 / 108;
+  }
+
+  .trick-display {
+    gap: 4px;
+  }
+
+  .player-seat {
+    min-width: 0;
+    max-width: 30%;
+  }
+
+  .player-seat.player-left { left: 4px; }
+  .player-seat.player-right { right: 4px; }
+
+  .player-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

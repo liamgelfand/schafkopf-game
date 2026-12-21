@@ -127,16 +127,17 @@ export function formatContractLabel(
   contractType?: string,
   calledAce?: string,
   trumpSuit?: string,
-  suitLabels?: Record<string, string>
+  suitLabels?: Record<string, string>,
+  aceLabel = 'Ace'
 ): string {
   if (!contractType) return ''
   const label = (suit: string) => suitLabels?.[suit.toLowerCase()] ?? suit
 
   if (contractType === 'Rufer' && calledAce) {
-    return `Rufer — ${label(calledAce)} Ace`
+    return `Rufer — ${label(calledAce)} ${aceLabel}`
   }
-  if (contractType === 'Solo' && trumpSuit) {
-    return `Solo — ${label(trumpSuit)}`
+  if ((contractType === 'Solo' || contractType === 'Wenz') && trumpSuit) {
+    return `${contractType} — ${label(trumpSuit)}`
   }
   return contractType
 }
